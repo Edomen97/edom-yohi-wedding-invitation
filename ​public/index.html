@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EDOM & Yohi — Wedding Invitation</title>
+<meta name="description" content="Edom & Yohi wedding invitation">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;600&family=Noto+Sans+Ethiopic:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">E &amp; Y</div>
+    <button id="langToggle" class="lang-btn" type="button">አማርኛ</button>
+  </div>
+  <nav class="nav">
+    <a href="#story" data-i18n="nav_story"></a>
+    <a href="#details" data-i18n="nav_details"></a>
+    <a href="#gallery" data-i18n="nav_gallery"></a>
+    <a href="#guestbook" data-i18n="nav_guestbook"></a>
+    <a href="#rsvp" data-i18n="nav_rsvp"></a>
+    <a href="#qr" data-i18n="nav_qr"></a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-inner">
+    <div class="rings" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F3E3A8"/><stop offset="50%" stop-color="#D4AF37"/><stop offset="100%" stop-color="#B8912E"/>
+          </linearGradient>
+        </defs>
+        <circle class="r" cx="46" cy="66" r="28"/>
+        <circle class="r r2" cx="74" cy="66" r="28"/>
+      </svg>
+    </div>
+    <p class="kicker" data-i18n="kicker_wedding"></p>
+    <h1 class="names">Edom<span class="amp">&amp;</span>Yohi</h1>
+    <p class="tag" data-i18n="tagline"></p>
+    <div class="cd">
+      <div><b id="cdDays">00</b><span data-i18n="cd_days"></span></div>
+      <div><b id="cdHours">00</b><span data-i18n="cd_hours"></span></div>
+      <div><b id="cdMinutes">00</b><span data-i18n="cd_minutes"></span></div>
+      <div><b id="cdSeconds">00</b><span data-i18n="cd_seconds"></span></div>
+    </div>
+    <a class="cta" href="#rsvp" data-i18n="cta_rsvp"></a>
+  </div>
+</section>
+
+<section class="sec" id="story">
+  <div class="wrap">
+    <p class="sec-k" data-i18n="story_kicker"></p>
+    <h2 class="sec-t" data-i18n="story_title"></h2>
+    <div class="letter">
+      <p data-i18n="letter_1"></p>
+      <p data-i18n="letter_2"></p>
+      <p data-i18n="letter_3"></p>
+      <p class="sig" data-i18n="letter_sig"></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="sec-k" data-i18n="verse_kicker"></p>
+    <h2 class="sec-t" data-i18n="verse_title"></h2>
+    <div class="letter center">
+      <p class="italic">“Love is patient, love is kind. It does not envy, it does not boast, it is not proud. It does not dishonor others, it is not self-seeking, it is not easily angered, it keeps no record of wrongs. Love does not delight in evil but rejoices with the truth. It always protects, always trusts, always hopes, always perseveres.”</p>
+      <p class="ref" data-i18n="verse_1_ref"></p>
+      <p class="italic">“Two are better than one, because they have a good return for their labor.”</p>
+      <p class="ref" data-i18n="verse_2_ref"></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="details">
+  <div class="wrap">
+    <p class="sec-k" data-i18n="details_kicker"></p>
+    <h2 class="sec-t" data-i18n="details_title"></h2>
+    <div class="details">
+      <div class="card">
+        <h3 class="label" data-i18n="label_date"></h3>
+        <p class="v" data-i18n="date_value"></p>
+        <p class="s" data-i18n="date_sub"></p>
+      </div>
+      <div class="card">
+        <h3 class="label" data-i18n="label_venue"></h3>
+        <p class="v" data-i18n="venue_value"></p>
+        <p class="s" data-i18n="venue_sub"></p>
+        <a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Hawassa%20Apostolic%20Church%2C%20Ethiopia" data-i18n="open_maps"></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="gallery">
+  <div class="wrap">
+    <p class="sec-k" data-i18n="gallery_kicker"></p>
+    <h2 class="sec-t" data-i18n="gallery_title"></h2>
+    <div class="filters" id="filters"></div>
+    <div class="gallery" id="gallery-grid"></div>
+  </div>
+</section>
+
+<section class="sec" id="guestbook">
+  <div class="wrap">
+    <p class="sec-k" data-i18n="gb_kicker"></p>
+    <h2 class="sec-t" data-i18n="gb_title"></h2>
+    <p class="sec-s" data-i18n="gb_sub"></p>
+
+    <form class="form" id="wishForm" novalidate>
+      <label for="wishName" data-i18n="gb_name"></label>
+      <input id="wishName" name="name" type="text" maxlength="80" required>
+
+      <label for="wishLang" data-i18n="gb_lang"></label>
+      <select id="wishLang" name="language">
+        <option value="en">English</option>
+        <option value="am">አማርኛ</option>
+      </select>
+
+      <label for="wishMessage" data-i18n="gb_message"></label>
+      <textarea id="wishMessage" name="message" rows="4" maxlength="500"></textarea>
+
+      <label data-i18n="gb_sig_label"></label>
+      <div class="sig-wrap">
+        <canvas id="sigCanvas" aria-label="Signature pad"></canvas>
+        <p class="sig-hint" data-i18n="gb_sig_hint"></p>
+        <button type="button" class="btn ghost small" id="sigClear" data-i18n="gb_clear"></button>
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label for="wishWebsite">Website</label>
+        <input id="wishWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="ts-slot" id="wishTurnstile"></div>
+
+      <button class="btn" type="submit" id="wishSubmit" data-i18n="gb_submit"></button>
+      <p class="status" id="wishStatus" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="wish-list" id="wishList"></div>
+  </div>
+</section>
+
+<section class="sec" id="rsvp">
+  <div class="wrap">
+    <p class="sec-k" data-i18n="rsvp_kicker"></p>
+    <h2 class="sec-t" data-i18n="rsvp_title"></h2>
+    <p class="sec-s" data-i18n="rsvp_sub"></p>
+
+    <form class="form" id="rsvpForm" novalidate>
+      <label for="rsvpName" data-i18n="rsvp_name"></label>
+      <input id="rsvpName" type="text" maxlength="100" required>
+
+      <label for="rsvpEmail" data-i18n="rsvp_email"></label>
+      <input id="rsvpEmail" type="email" maxlength="150">
+
+      <label for="rsvpPhone" data-i18n="rsvp_phone"></label>
+      <input id="rsvpPhone" type="tel" maxlength="30" placeholder="+251 ...">
+
+      <label for="rsvpAttend" data-i18n="rsvp_attend"></label>
+      <select id="rsvpAttend">
+        <option value="" data-i18n="rsvp_select"></option>
+        <option value="yes" data-i18n="rsvp_yes"></option>
+        <option value="no" data-i18n="rsvp_no"></option>
+      </select>
+
+      <label for="rsvpGuests" data-i18n="rsvp_guests"></label>
+      <input id="rsvpGuests" type="number" min="1" max="10" value="1" inputmode="numeric">
+
+      <label for="rsvpMsg" data-i18n="rsvp_msg"></label>
+      <textarea id="rsvpMsg" rows="3" maxlength="500"></textarea>
+
+      <div class="hp" aria-hidden="true">
+        <label for="rsvpWebsite">Website</label>
+        <input id="rsvpWebsite" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="ts-slot" id="rsvpTurnstile"></div>
+
+      <button class="btn" type="submit" id="rsvpSubmit" data-i18n="rsvp_send"></button>
+      <p class="status" id="rsvpStatus" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<section class="sec" id="qr">
+  <div class="wrap center">
+    <p class="sec-k" data-i18n="qr_kicker"></p>
+    <h2 class="sec-t" data-i18n="qr_title"></h2>
+    <div class="qr-box">
+      <img src="/api/qr.svg" alt="QR code for the wedding invitation" width="220" height="220">
+    </div>
+    <div class="row-center">
+      <a class="btn ghost" href="/api/qr.png" download="edom-yohi-invitation-qr.png" data-i18n="qr_png"></a>
+      <a class="btn ghost" href="/api/qr.svg" download="edom-yohi-invitation-qr.svg" data-i18n="qr_svg"></a>
+      <button class="btn ghost" type="button" id="printBtn" data-i18n="qr_print"></button>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <p class="n">Edom &amp; Yohi</p>
+  <p data-i18n="footer_love"></p>
+  <p data-i18n="footer_place"></p>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="Close">×</button>
+  <button class="lb-btn lb-prev" id="lbPrev" type="button" aria-label="Previous">‹</button>
+  <div class="lb-body" id="lbBody"></div>
+  <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="Next">›</button>
+  <p class="lb-cap" id="lbCap"></p>
+</div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>
