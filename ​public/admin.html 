@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — EDOM &amp; Yohi</title>
+<style>
+[hidden]{display:none!important}
+:root{--black:#080808;--gold:#D4AF37;--gold3:#B8912E;--line:rgba(212,175,55,.25);--text:#EDE3D0;--muted:#A89880;--red:#e0796f;--green:#7dd3a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--black);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;padding:18px 14px;min-height:100vh}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-family:Georgia,serif;color:var(--gold);font-weight:400;text-align:center;margin:0 0 4px;font-size:24px}
+h2{font-family:Georgia,serif;color:var(--gold);font-weight:400;font-size:18px;margin:0 0 10px}
+.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:rgba(255,255,255,.02);margin-bottom:16px}
+input,select,textarea,button{font:inherit;font-size:14px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#111;color:var(--text);margin-bottom:8px;min-height:42px}
+button,.button{cursor:pointer;border-radius:999px;padding:9px 18px;border:1px solid var(--gold);background:var(--gold);color:#000;font-weight:600;text-decoration:none;display:inline-block;min-height:40px;text-align:center}
+button:hover,.button:hover{opacity:.9}
+button:disabled{opacity:.5;cursor:not-allowed}
+.ghost{background:transparent;color:var(--gold)}
+.danger{border-color:var(--red);background:transparent;color:var(--red)}
+.small{padding:6px 12px;font-size:12px;min-height:32px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.row>*{flex:0 0 auto}
+.between{justify-content:space-between}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.tabs button{flex:1 1 auto}
+.tabs button.ghost{color:var(--gold)}
+.msg{font-size:13px;margin:8px 0 0;min-height:1em}
+.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-family:Georgia,serif;font-size:26px;color:#F3E3A8;font-weight:600}
+.stat span{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--gold3);font-weight:500;text-transform:uppercase;letter-spacing:1px;font-size:11px}
+.entry{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.entry-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;text-transform:uppercase;letter-spacing:1px}
+.tag.approved{color:var(--green)}.tag.rejected,.tag.hidden{color:var(--red)}.tag.pending{color:var(--gold)}
+.entry p{margin:6px 0;white-space:pre-wrap;word-break:break-word}
+.sig-thumb{max-width:260px;height:90px;object-fit:contain;background:rgba(255,255,255,.05);border-radius:8px;display:block;margin:6px 0}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.media-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#111;padding-bottom:8px}
+.media-item img,.media-item video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.media-item .body{padding:8px}
+.media-item input,.media-item select{font-size:13px;min-height:36px}
+.media-item .acts{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>EDOM &amp; Yohi — Admin</h1>
+  <p class="sub">Private control panel</p>
+
+  <section id="loginView" class="card" style="max-width:420px;margin:0 auto">
+    <input id="pwd" type="password" placeholder="Admin password" autocomplete="current-password">
+    <button id="loginBtn" type="button">Sign in</button>
+    <p id="loginMsg" class="msg"></p>
+  </section>
+
+  <section id="dashView" hidden>
+    <div class="row between">
+      <span class="muted">Signed in</span>
+      <button id="logoutBtn" class="ghost small" type="button">Sign out</button>
+    </div>
+
+    <nav class="tabs">
+      <button type="button" data-tab="overview">Overview</button>
+      <button type="button" data-tab="wishes" class="ghost">Wishes &amp; signatures</button>
+      <button type="button" data-tab="rsvps" class="ghost">RSVPs</button>
+      <button type="button" data-tab="media" class="ghost">Media</button>
+      <button type="button" data-tab="guests" class="ghost">Guest list</button>
+    </nav>
+
+    <section class="card" data-panel="overview">
+      <h2>Overview</h2>
+      <div id="statGrid" class="stats"></div>
+      <p class="muted">Visitor analytics are not tracked in this version.</p>
+    </section>
+
+    <section class="card" data-panel="wishes" hidden>
+      <h2>Guestbook moderation</h2>
+      <div class="row">
+        <select id="wStatus" style="width:auto">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="hidden">Hidden</option>
+        </select>
+        <select id="wKind" style="width:auto">
+          <option value="">All entries</option>
+          <option value="signatures">Signatures only</option>
+        </select>
+        <a id="wCsv" class="button ghost small" href="/api/admin/wishes.csv">Download CSV</a>
+      </div>
+      <div id="wishAdmin"></div>
+    </section>
+
+    <section class="card" data-panel="rsvps" hidden>
+      <h2>RSVP responses</h2>
+      <div class="row">
+        <input id="rSearch" placeholder="Search name, email or phone" style="width:auto;flex:1 1 220px">
+        <button id="rSearchBtn" class="small" type="button">Search</button>
+        <a class="button ghost small" href="/api/admin/rsvps.csv">Download CSV</a>
+      </div>
+      <p id="rCount" class="muted"></p>
+      <div id="rsvpAdmin" class="table-wrap"></div>
+    </section>
+
+    <section class="card" data-panel="media" hidden>
+      <h2>Upload media</h2>
+      <input id="uFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
+      <select id="uCategory"></select>
+      <input id="uCapEn" placeholder="Caption (English)" maxlength="200">
+      <input id="uCapAm" placeholder="Caption (Amharic)" maxlength="200">
+      <button id="uploadBtn" type="button">Upload</button>
+      <p id="uMsg" class="msg"></p>
+
+      <h2 style="margin-top:20px">New category</h2>
+      <input id="cSlug" placeholder="Slug, e.g. honeymoon" maxlength="40">
+      <input id="cEn" placeholder="Name (English)" maxlength="80">
+      <input id="cAm" placeholder="Name (Amharic)" maxlength="80">
+      <button id="catBtn" class="small" type="button">Add category</button>
+      <p id="cMsg" class="msg"></p>
+
+      <div id="mediaAdmin" class="media-grid"></div>
+    </section>
+
+    <section class="card" data-panel="guests" hidden>
+      <h2>Add guest</h2>
+      <input id="gName" placeholder="Full name *" maxlength="100">
+      <input id="gEmail" placeholder="Email" maxlength="150">
+      <input id="gPhone" placeholder="Phone" maxlength="30">
+      <input id="gNotes" placeholder="Notes" maxlength="300">
+      <button id="addGuestBtn" type="button">Add guest</button>
+      <p id="guestMsg" class="msg"></p>
+      <div id="guestList" class="table-wrap" style="margin-top:14px"></div>
+    </section>
+  </section>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>
