@@ -1,6 +1,5 @@
 /* ============================================================================
-   EDOM & YOHI — server.js (v3 — self-contained schema)
-   Express + Neon PostgreSQL + Cloudinary + Resend + optional Turnstile
+   EDOM & YOHI — server.js (v4 — idempotent schema with ALTER TABLE)
    ============================================================================ */
 
 import "dotenv/config";
@@ -27,7 +26,6 @@ const WISH_STATUSES = ["pending", "approved", "rejected", "hidden"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
-/* ---------- ENV VALIDATION ---------- */
 for (const name of ["DATABASE_URL", "JWT_SECRET"]) {
   if (!process.env[name]) {
     console.error(`FATAL: missing environment variable ${name}`);
@@ -35,7 +33,7 @@ for (const name of ["DATABASE_URL", "JWT_SECRET"]) {
   }
 }
 if (!process.env.ADMIN_PASSWORD_HASH) {
-  console.warn("WARNING: ADMIN_PASSWORD_HASH is not set. Admin login will fail.");
+  console.warn("WARNING: ADMIN_PASSWORD_HASH not set — admin login will fail.");
 }
 
 const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY || "";
@@ -91,7 +89,6 @@ function parseAttending(v) {
   return null;
 }
 
-/* Get the public URL from the request so the QR code works on any domain */
 function getPublicUrl(req) {
   if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL;
   const proto = req.headers["x-forwarded-proto"] || req.protocol || "https";
@@ -99,7 +96,6 @@ function getPublicUrl(req) {
   return `${proto}://${host}`;
 }
 
-/* Magic-byte detection so a renamed file cannot pass as an image or video */
 function detectKind(buf) {
   if (!buf || buf.length < 12) return null;
   if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "image/png";
@@ -124,7 +120,7 @@ function uploadBuffer(buffer, options) {
 }
 
 async function verifyTurnstile(token, ip) {
-  if (!TURNSTILE_SECRET) return true; // Turnstile disabled
+  if (!TURNSTILE_SECRET) return true;
   if (!token) return false;
   try {
     const body = new URLSearchParams({ secret: TURNSTILE_SECRET, response: String(token), remoteip: ip });
@@ -161,82 +157,110 @@ function sendCsv(res, filename, headers, rows) {
 }
 
 /* ============================================================================
-   SCHEMA — INLINED (no external migrations file needed)
+   SCHEMA — split into individual statements so each runs independently
+   Order matters: CREATE TABLE → ALTER TABLE → INSERT → CREATE INDEX
    ============================================================================ */
-const SCHEMA_SQL = `
-  CREATE TABLE IF NOT EXISTS rsvps (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150),
-    phone VARCHAR(30),
-    attending BOOLEAN NOT NULL,
-    guests INTEGER NOT NULL DEFAULT 1 CHECK (guests BETWEEN 1 AND 10),
-    message TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  );
+const SCHEMA_STATEMENTS = [
+  // 1. Tables (safe for fresh DBs)
+  { name: "create media_categories", sql: `
+    CREATE TABLE IF NOT EXISTS media_categories (
+      slug VARCHAR(40) PRIMARY KEY,
+      name_en VARCHAR(80) NOT NULL,
+      name_am VARCHAR(80) NOT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  ` },
+  { name: "create media", sql: `
+    CREATE TABLE IF NOT EXISTS media (
+      id SERIAL PRIMARY KEY,
+      type VARCHAR(10) NOT NULL CHECK (type IN ('image','video')),
+      url TEXT NOT NULL,
+      public_id TEXT,
+      caption TEXT,
+      is_featured BOOLEAN DEFAULT FALSE,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  ` },
+  { name: "create rsvps", sql: `
+    CREATE TABLE IF NOT EXISTS rsvps (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
+      email VARCHAR(150),
+      phone VARCHAR(30),
+      attending BOOLEAN NOT NULL,
+      guests INTEGER DEFAULT 1,
+      message TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  ` },
+  { name: "create guests", sql: `
+    CREATE TABLE IF NOT EXISTS guests (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(100) NOT NULL,
+      email VARCHAR(150),
+      phone VARCHAR(30),
+      invited_by VARCHAR(50) DEFAULT 'Edom & Yohi',
+      notes TEXT,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+  ` },
+  { name: "create guest_wishes", sql: `
+    CREATE TABLE IF NOT EXISTS guest_wishes (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(80) NOT NULL,
+      language VARCHAR(2) NOT NULL DEFAULT 'en',
+      message TEXT,
+      signature_url TEXT,
+      signature_public_id TEXT,
+      status VARCHAR(12) NOT NULL DEFAULT 'pending',
+      content_hash CHAR(64),
+      ip_hash CHAR(64),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      moderated_at TIMESTAMPTZ
+    );
+  ` },
 
-  CREATE TABLE IF NOT EXISTS guest_wishes (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(80) NOT NULL,
-    language VARCHAR(2) NOT NULL DEFAULT 'en' CHECK (language IN ('en', 'am')),
-    message TEXT,
-    signature_url TEXT,
-    signature_public_id TEXT,
-    content_hash VARCHAR(64) NOT NULL,
-    ip_hash VARCHAR(64),
-    status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected','hidden')),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    moderated_at TIMESTAMPTZ,
-    CONSTRAINT guest_wishes_content_unique UNIQUE (content_hash)
-  );
+  // 2. Backfill columns that may be missing on existing tables
+  { name: "media.add category", sql: `ALTER TABLE media ADD COLUMN IF NOT EXISTS category VARCHAR(40) NOT NULL DEFAULT 'general';` },
+  { name: "media.add caption_en", sql: `ALTER TABLE media ADD COLUMN IF NOT EXISTS caption_en TEXT;` },
+  { name: "media.add caption_am", sql: `ALTER TABLE media ADD COLUMN IF NOT EXISTS caption_am TEXT;` },
+  { name: "media.add sort_order", sql: `ALTER TABLE media ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0;` },
 
-  CREATE TABLE IF NOT EXISTS media_categories (
-    slug VARCHAR(40) PRIMARY KEY,
-    name_en VARCHAR(80) NOT NULL,
-    name_am VARCHAR(80) NOT NULL,
-    sort_order INTEGER NOT NULL DEFAULT 0
-  );
+  { name: "guest_wishes.add signature_url", sql: `ALTER TABLE guest_wishes ADD COLUMN IF NOT EXISTS signature_url TEXT;` },
+  { name: "guest_wishes.add signature_public_id", sql: `ALTER TABLE guest_wishes ADD COLUMN IF NOT EXISTS signature_public_id TEXT;` },
+  { name: "guest_wishes.add status", sql: `ALTER TABLE guest_wishes ADD COLUMN IF NOT EXISTS status VARCHAR(12) NOT NULL DEFAULT 'pending';` },
+  { name: "guest_wishes.add content_hash", sql: `ALTER TABLE guest_wishes ADD COLUMN IF NOT EXISTS content_hash CHAR(64);` },
+  { name: "guest_wishes.add ip_hash", sql: `ALTER TABLE guest_wishes ADD COLUMN IF NOT EXISTS ip_hash CHAR(64);` },
+  { name: "guest_wishes.add moderated_at", sql: `ALTER TABLE guest_wishes ADD COLUMN IF NOT EXISTS moderated_at TIMESTAMPTZ;` },
 
-  CREATE TABLE IF NOT EXISTS media (
-    id SERIAL PRIMARY KEY,
-    type VARCHAR(10) NOT NULL CHECK (type IN ('image','video')),
-    url TEXT NOT NULL,
-    public_id TEXT,
-    category VARCHAR(40) NOT NULL DEFAULT 'general' REFERENCES media_categories(slug) ON UPDATE CASCADE,
-    caption TEXT,
-    caption_en VARCHAR(200),
-    caption_am VARCHAR(200),
-    is_featured BOOLEAN NOT NULL DEFAULT FALSE,
-    sort_order INTEGER NOT NULL DEFAULT 0,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  );
+  { name: "rsvps.add email", sql: `ALTER TABLE rsvps ADD COLUMN IF NOT EXISTS email VARCHAR(150);` },
+  { name: "rsvps.add phone", sql: `ALTER TABLE rsvps ADD COLUMN IF NOT EXISTS phone VARCHAR(30);` },
+  { name: "rsvps.add message", sql: `ALTER TABLE rsvps ADD COLUMN IF NOT EXISTS message TEXT;` },
+  { name: "rsvps.add guests", sql: `ALTER TABLE rsvps ADD COLUMN IF NOT EXISTS guests INTEGER DEFAULT 1;` },
 
-  CREATE TABLE IF NOT EXISTS guests (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150),
-    phone VARCHAR(30),
-    invited_by VARCHAR(50) DEFAULT 'Edom & Yohi',
-    notes TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-  );
+  { name: "guests.add invited_by", sql: `ALTER TABLE guests ADD COLUMN IF NOT EXISTS invited_by VARCHAR(50) DEFAULT 'Edom & Yohi';` },
+  { name: "guests.add notes", sql: `ALTER TABLE guests ADD COLUMN IF NOT EXISTS notes TEXT;` },
 
-  CREATE INDEX IF NOT EXISTS idx_wishes_status ON guest_wishes(status, created_at DESC);
-  CREATE INDEX IF NOT EXISTS idx_wishes_created ON guest_wishes(created_at DESC);
-  CREATE INDEX IF NOT EXISTS idx_rsvps_created ON rsvps(created_at DESC);
-  CREATE INDEX IF NOT EXISTS idx_media_featured ON media(is_featured, sort_order ASC, created_at DESC);
-  CREATE INDEX IF NOT EXISTS idx_media_category ON media(category);
-  CREATE INDEX IF NOT EXISTS idx_guests_created ON guests(created_at DESC);
+  // 3. Seed default categories (idempotent)
+  { name: "seed media_categories", sql: `
+    INSERT INTO media_categories (slug, name_en, name_am, sort_order) VALUES
+      ('general',     'General',     'አጠቃላይ',      0),
+      ('engagement',  'Engagement',  'እጮኝነት',       1),
+      ('ceremony',    'Ceremony',    'ሥነ ሥርዓት',     2),
+      ('celebration', 'Celebration', 'በዓል',          3),
+      ('family',      'Family',      'ቤተሰብ',        4),
+      ('videos',      'Videos',      'ቪዲዮዎች',       5)
+    ON CONFLICT (slug) DO NOTHING;
+  ` },
 
-  INSERT INTO media_categories (slug, name_en, name_am, sort_order) VALUES
-    ('general',     'General',      'አጠቃላይ',       1),
-    ('couple',      'Couple',       'ጥንዶች',        2),
-    ('ceremony',    'Ceremony',     'ሥነ ሥርዓት',     3),
-    ('family',      'Family',       'ቤተሰብ',        4),
-    ('friends',     'Friends',      'ጓደኞች',       5),
-    ('pre-wedding', 'Pre-Wedding',  'ከሠርግ በፊት',   6)
-  ON CONFLICT (slug) DO NOTHING;
-`;
+  // 4. Indexes (AFTER all columns exist)
+  { name: "index idx_media_featured", sql: `CREATE INDEX IF NOT EXISTS idx_media_featured ON media(is_featured, sort_order, created_at DESC);` },
+  { name: "index idx_media_category", sql: `CREATE INDEX IF NOT EXISTS idx_media_category ON media(category);` },
+  { name: "index idx_wishes_status", sql: `CREATE INDEX IF NOT EXISTS idx_wishes_status ON guest_wishes(status, created_at DESC);` },
+  { name: "index idx_rsvps_created", sql: `CREATE INDEX IF NOT EXISTS idx_rsvps_created ON rsvps(created_at DESC);` },
+  { name: "index idx_guests_created", sql: `CREATE INDEX IF NOT EXISTS idx_guests_created ON guests(created_at DESC);` },
+];
 
 /* ============================================================================
    APP + SECURITY
@@ -284,7 +308,6 @@ const rsvpLimiter = limit(15 * 60 * 1000, 20);
 const wishLimiter = limit(15 * 60 * 1000, 10);
 app.use("/api", apiLimiter);
 
-/* ---------- UPLOADS ---------- */
 const ALLOWED_MEDIA_MIME = new Set([
   "image/jpeg", "image/png", "image/webp", "image/gif",
   "video/mp4", "video/webm", "video/quicktime",
@@ -300,7 +323,6 @@ const signatureUpload = multer({
   limits: { fileSize: 1024 * 1024, files: 1 },
 });
 
-/* ---------- ADMIN AUTH ---------- */
 function signAdminToken() {
   return jwt.sign({ role: "admin" }, process.env.JWT_SECRET, { expiresIn: "12h" });
 }
@@ -365,7 +387,7 @@ app.get("/api/wishes", wrap(async (_req, res) => {
 
 app.post("/api/wishes", wishLimiter, signatureUpload.single("signature"), wrap(async (req, res) => {
   const body = req.body || {};
-  if (clean(body.website, 200)) return res.status(201).json({ ok: true, status: "pending" }); // honeypot
+  if (clean(body.website, 200)) return res.status(201).json({ ok: true, status: "pending" });
 
   const name = clean(body.name, 80);
   const language = body.language === "am" ? "am" : "en";
@@ -407,7 +429,7 @@ app.post("/api/wishes", wishLimiter, signatureUpload.single("signature"), wrap(a
 
 app.post("/api/rsvp", rsvpLimiter, wrap(async (req, res) => {
   const body = req.body || {};
-  if (clean(body.website, 200)) return res.status(201).json({ ok: true }); // honeypot
+  if (clean(body.website, 200)) return res.status(201).json({ ok: true });
 
   const name = clean(body.name, 100);
   const email = clean(body.email, 150);
@@ -451,7 +473,7 @@ async function notifyRsvp({ name, email, phone, attending, guests, message, crea
         ${message ? `<hr style="border-color:#333"><p style="white-space:pre-wrap">${esc(message)}</p>` : ""}
       </div>`,
   });
-  if (error) console.warn("Resend returned an error:", error.message || error);
+  if (error) console.warn("Resend error:", error.message || error);
 }
 
 /* ============================================================================
@@ -496,7 +518,6 @@ app.get("/api/admin/stats", requireAdmin, wrap(async (_req, res) => {
   res.json(out);
 }));
 
-/* ---- RSVPs ---- */
 app.get("/api/admin/rsvps", requireAdmin, wrap(async (req, res) => {
   const q = clean(req.query.q, 100);
   const params = [];
@@ -529,7 +550,6 @@ app.delete("/api/admin/rsvps/:id", requireAdmin, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-/* ---- Wishes ---- */
 function wishFilters(req) {
   const where = [];
   const params = [];
@@ -583,13 +603,12 @@ app.delete("/api/admin/wishes/:id", requireAdmin, wrap(async (req, res) => {
   if (!row) return fail(res, 404, "not_found");
   if (row.signature_public_id && cloudinaryReady) {
     await cloudinary.uploader.destroy(row.signature_public_id, { resource_type: "image" })
-      .catch((err) => console.warn("Cloudinary signature delete warning:", err.message));
+      .catch((err) => console.warn("Cloudinary warning:", err.message));
   }
   await query("DELETE FROM guest_wishes WHERE id = $1", [id]);
   res.json({ ok: true });
 }));
 
-/* ---- Media ---- */
 app.post("/api/admin/media", requireAdmin, mediaUpload.single("file"), wrap(async (req, res) => {
   const file = req.file;
   if (!file) return fail(res, 400, "file_required");
@@ -666,7 +685,7 @@ app.delete("/api/admin/media/:id", requireAdmin, wrap(async (req, res) => {
   if (!row) return fail(res, 404, "not_found");
   if (row.public_id && cloudinaryReady) {
     await cloudinary.uploader.destroy(row.public_id, { resource_type: row.type })
-      .catch((err) => console.warn("Cloudinary destroy warning:", err.message));
+      .catch((err) => console.warn("Cloudinary warning:", err.message));
   }
   await query("DELETE FROM media WHERE id = $1", [id]);
   res.json({ ok: true });
@@ -687,7 +706,6 @@ app.post("/api/admin/categories", requireAdmin, wrap(async (req, res) => {
   res.status(201).json({ ok: true });
 }));
 
-/* ---- Guest list ---- */
 app.get("/api/admin/guests", requireAdmin, wrap(async (_req, res) => {
   const { rows } = await query(
     "SELECT id, name, email, phone, invited_by, notes, created_at FROM guests ORDER BY created_at DESC"
@@ -732,31 +750,40 @@ app.use((err, _req, res, _next) => {
 app.use((_req, res) => res.status(404).send("Not found"));
 
 /* ============================================================================
-   STARTUP: apply inline schema with retries, then listen
+   MIGRATION — runs each statement separately, logs which one fails
    ============================================================================ */
 async function migrate(maxAttempts = 10) {
   let lastErr = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const client = await pool.connect().catch((e) => { lastErr = e; return null; });
-    if (client) {
-      try {
-        await client.query("BEGIN");
-        await client.query("SELECT pg_advisory_xact_lock(472913)");
-        await client.query(SCHEMA_SQL);
-        await client.query("COMMIT");
-        console.log(`Database schema verified (attempt ${attempt}/${maxAttempts})`);
-        return;
-      } catch (err) {
-        lastErr = err;
-        await client.query("ROLLBACK").catch(() => {});
-        console.error(`Attempt ${attempt} SQL error:`, err.message);
-      } finally {
-        client.release();
-      }
-    } else {
+    if (!client) {
       console.warn(`Attempt ${attempt}/${maxAttempts} connect failed: ${lastErr?.message}`);
+      await new Promise((r) => setTimeout(r, 3000));
+      continue;
     }
-    await new Promise((r) => setTimeout(r, 3000));
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(472913)");
+      for (const stmt of SCHEMA_STATEMENTS) {
+        try {
+          await client.query(stmt.sql);
+          console.log(`  ✓ ${stmt.name}`);
+        } catch (stmtErr) {
+          console.error(`  ✗ ${stmt.name}: ${stmtErr.message}`);
+          throw stmtErr;
+        }
+      }
+      await client.query("COMMIT");
+      console.log(`Database schema verified (attempt ${attempt}/${maxAttempts})`);
+      return;
+    } catch (err) {
+      lastErr = err;
+      await client.query("ROLLBACK").catch(() => {});
+      console.warn(`Attempt ${attempt}/${maxAttempts} failed: ${err.message}. Retrying in 3s…`);
+      await new Promise((r) => setTimeout(r, 3000));
+    } finally {
+      client.release();
+    }
   }
   throw lastErr || new Error("Migration failed after all attempts");
 }
