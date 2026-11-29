@@ -1,5 +1,5 @@
 /* ============================================================================
-   EDOM & YOHI — server.js (v2)
+   EDOM & YOHI — server.js (v3 — self-contained schema)
    Express + Neon PostgreSQL + Cloudinary + Resend + optional Turnstile
    ============================================================================ */
 
@@ -9,7 +9,6 @@ import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
-import fs from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import helmet from "helmet";
@@ -23,12 +22,12 @@ import { Resend } from "resend";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
 const PORT = process.env.PORT || 3000;
-const PUBLIC_URL = process.env.PUBLIC_URL || "https://edom-yohi-wedding-invitation.onrender.com";
 const ADMIN_COOKIE = "ey_admin";
 const WISH_STATUSES = ["pending", "approved", "rejected", "hidden"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
+/* ---------- ENV VALIDATION ---------- */
 for (const name of ["DATABASE_URL", "JWT_SECRET"]) {
   if (!process.env[name]) {
     console.error(`FATAL: missing environment variable ${name}`);
@@ -42,7 +41,7 @@ if (!process.env.ADMIN_PASSWORD_HASH) {
 const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY || "";
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY || "";
 
-/* ---------- DATABASE (SSL config kept from the existing deployment) ---------- */
+/* ---------- DATABASE ---------- */
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL.includes("localhost") ? false : { rejectUnauthorized: false },
@@ -92,6 +91,14 @@ function parseAttending(v) {
   return null;
 }
 
+/* Get the public URL from the request so the QR code works on any domain */
+function getPublicUrl(req) {
+  if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL;
+  const proto = req.headers["x-forwarded-proto"] || req.protocol || "https";
+  const host = req.headers["x-forwarded-host"] || req.headers.host;
+  return `${proto}://${host}`;
+}
+
 /* Magic-byte detection so a renamed file cannot pass as an image or video */
 function detectKind(buf) {
   if (!buf || buf.length < 12) return null;
@@ -117,7 +124,7 @@ function uploadBuffer(buffer, options) {
 }
 
 async function verifyTurnstile(token, ip) {
-  if (!TURNSTILE_SECRET) return true; // Turnstile disabled: guests are not blocked
+  if (!TURNSTILE_SECRET) return true; // Turnstile disabled
   if (!token) return false;
   try {
     const body = new URLSearchParams({ secret: TURNSTILE_SECRET, response: String(token), remoteip: ip });
@@ -143,7 +150,7 @@ async function resolveCategory(value) {
 function csvCell(v) {
   if (v instanceof Date) v = v.toISOString();
   let s = v === null || v === undefined ? "" : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // blocks spreadsheet formula injection
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return `"${s.replace(/"/g, '""')}"`;
 }
 function sendCsv(res, filename, headers, rows) {
@@ -153,13 +160,91 @@ function sendCsv(res, filename, headers, rows) {
   res.send(csv);
 }
 
-/* ---------- SECURITY MIDDLEWARE ---------- */
-app_setup();
-function app_setup() {}
+/* ============================================================================
+   SCHEMA — INLINED (no external migrations file needed)
+   ============================================================================ */
+const SCHEMA_SQL = `
+  CREATE TABLE IF NOT EXISTS rsvps (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150),
+    phone VARCHAR(30),
+    attending BOOLEAN NOT NULL,
+    guests INTEGER NOT NULL DEFAULT 1 CHECK (guests BETWEEN 1 AND 10),
+    message TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
 
+  CREATE TABLE IF NOT EXISTS guest_wishes (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    language VARCHAR(2) NOT NULL DEFAULT 'en' CHECK (language IN ('en', 'am')),
+    message TEXT,
+    signature_url TEXT,
+    signature_public_id TEXT,
+    content_hash VARCHAR(64) NOT NULL,
+    ip_hash VARCHAR(64),
+    status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected','hidden')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    moderated_at TIMESTAMPTZ,
+    CONSTRAINT guest_wishes_content_unique UNIQUE (content_hash)
+  );
+
+  CREATE TABLE IF NOT EXISTS media_categories (
+    slug VARCHAR(40) PRIMARY KEY,
+    name_en VARCHAR(80) NOT NULL,
+    name_am VARCHAR(80) NOT NULL,
+    sort_order INTEGER NOT NULL DEFAULT 0
+  );
+
+  CREATE TABLE IF NOT EXISTS media (
+    id SERIAL PRIMARY KEY,
+    type VARCHAR(10) NOT NULL CHECK (type IN ('image','video')),
+    url TEXT NOT NULL,
+    public_id TEXT,
+    category VARCHAR(40) NOT NULL DEFAULT 'general' REFERENCES media_categories(slug) ON UPDATE CASCADE,
+    caption TEXT,
+    caption_en VARCHAR(200),
+    caption_am VARCHAR(200),
+    is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+
+  CREATE TABLE IF NOT EXISTS guests (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150),
+    phone VARCHAR(30),
+    invited_by VARCHAR(50) DEFAULT 'Edom & Yohi',
+    notes TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_wishes_status ON guest_wishes(status, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_wishes_created ON guest_wishes(created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_rsvps_created ON rsvps(created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_media_featured ON media(is_featured, sort_order ASC, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_media_category ON media(category);
+  CREATE INDEX IF NOT EXISTS idx_guests_created ON guests(created_at DESC);
+
+  INSERT INTO media_categories (slug, name_en, name_am, sort_order) VALUES
+    ('general',     'General',      'አጠቃላይ',       1),
+    ('couple',      'Couple',       'ጥንዶች',        2),
+    ('ceremony',    'Ceremony',     'ሥነ ሥርዓት',     3),
+    ('family',      'Family',       'ቤተሰብ',        4),
+    ('friends',     'Friends',      'ጓደኞች',       5),
+    ('pre-wedding', 'Pre-Wedding',  'ከሠርግ በፊት',   6)
+  ON CONFLICT (slug) DO NOTHING;
+`;
+
+/* ============================================================================
+   APP + SECURITY
+   ============================================================================ */
 const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
+
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -181,6 +266,7 @@ app.use(
     crossOriginEmbedderPolicy: false,
   })
 );
+
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
@@ -198,7 +284,7 @@ const rsvpLimiter = limit(15 * 60 * 1000, 20);
 const wishLimiter = limit(15 * 60 * 1000, 10);
 app.use("/api", apiLimiter);
 
-/* ---------- UPLOADS (memory only, then Cloudinary) ---------- */
+/* ---------- UPLOADS ---------- */
 const ALLOWED_MEDIA_MIME = new Set([
   "image/jpeg", "image/png", "image/webp", "image/gif",
   "video/mp4", "video/webm", "video/quicktime",
@@ -234,20 +320,21 @@ function requireAdmin(req, res, next) {
    PUBLIC API
    ============================================================================ */
 app.get("/api/health", (_req, res) => res.json({ ok: true, ts: Date.now() }));
+app.get("/api/ready", (_req, res) => res.json({ ok: true, ready: true, ts: Date.now() }));
 
-app.get("/api/config", (_req, res) =>
-  res.json({ turnstileSiteKey: TURNSTILE_SITE_KEY || null, publicUrl: PUBLIC_URL })
+app.get("/api/config", (req, res) =>
+  res.json({ turnstileSiteKey: TURNSTILE_SITE_KEY || null, publicUrl: getPublicUrl(req) })
 );
 
-app.get("/api/qr.svg", wrap(async (_req, res) => {
-  const svg = await QRCode.toString(PUBLIC_URL, { type: "svg", margin: 2, errorCorrectionLevel: "M" });
+app.get("/api/qr.svg", wrap(async (req, res) => {
+  const svg = await QRCode.toString(getPublicUrl(req), { type: "svg", margin: 2, errorCorrectionLevel: "M" });
   res.type("image/svg+xml");
   res.set("Cache-Control", "public, max-age=86400");
   res.send(svg);
 }));
 
-app.get("/api/qr.png", wrap(async (_req, res) => {
-  const png = await QRCode.toBuffer(PUBLIC_URL, { type: "png", width: 1024, margin: 2, errorCorrectionLevel: "M" });
+app.get("/api/qr.png", wrap(async (req, res) => {
+  const png = await QRCode.toBuffer(getPublicUrl(req), { type: "png", width: 1024, margin: 2, errorCorrectionLevel: "M" });
   res.type("image/png");
   res.set("Cache-Control", "public, max-age=86400");
   res.send(png);
@@ -368,7 +455,7 @@ async function notifyRsvp({ name, email, phone, attending, guests, message, crea
 }
 
 /* ============================================================================
-   ADMIN API (all routes require the admin cookie)
+   ADMIN API
    ============================================================================ */
 app.post("/api/admin/login", loginLimiter, wrap(async (req, res) => {
   const password = String(req.body?.password ?? "");
@@ -405,7 +492,7 @@ app.get("/api/admin/stats", requireAdmin, wrap(async (_req, res) => {
       (SELECT COUNT(*) FROM media WHERE type = 'image') AS photos,
       (SELECT COUNT(*) FROM media WHERE type = 'video') AS videos`);
   const out = Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Number(v)]));
-  out.visitors = null; // not tracked in this version
+  out.visitors = null;
   res.json(out);
 }));
 
@@ -442,7 +529,7 @@ app.delete("/api/admin/rsvps/:id", requireAdmin, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-/* ---- Guestbook wishes and signatures ---- */
+/* ---- Wishes ---- */
 function wishFilters(req) {
   const where = [];
   const params = [];
@@ -600,7 +687,7 @@ app.post("/api/admin/categories", requireAdmin, wrap(async (req, res) => {
   res.status(201).json({ ok: true });
 }));
 
-/* ---- Guest list (existing feature, preserved) ---- */
+/* ---- Guest list ---- */
 app.get("/api/admin/guests", requireAdmin, wrap(async (_req, res) => {
   const { rows } = await query(
     "SELECT id, name, email, phone, invited_by, notes, created_at FROM guests ORDER BY created_at DESC"
@@ -645,10 +732,9 @@ app.use((err, _req, res, _next) => {
 app.use((_req, res) => res.status(404).send("Not found"));
 
 /* ============================================================================
-   STARTUP: additive migration with retries, then listen
+   STARTUP: apply inline schema with retries, then listen
    ============================================================================ */
-async function migrate(maxAttempts = 8) {
-  const sql = await fs.readFile(path.join(__dirname, "migrations", "001_safe_schema.sql"), "utf8");
+async function migrate(maxAttempts = 10) {
   let lastErr = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const client = await pool.connect().catch((e) => { lastErr = e; return null; });
@@ -656,31 +742,43 @@ async function migrate(maxAttempts = 8) {
       try {
         await client.query("BEGIN");
         await client.query("SELECT pg_advisory_xact_lock(472913)");
-        await client.query(sql);
+        await client.query(SCHEMA_SQL);
         await client.query("COMMIT");
-        console.log("Database schema verified (additive migration applied)");
+        console.log(`Database schema verified (attempt ${attempt}/${maxAttempts})`);
         return;
       } catch (err) {
         lastErr = err;
         await client.query("ROLLBACK").catch(() => {});
+        console.error(`Attempt ${attempt} SQL error:`, err.message);
       } finally {
         client.release();
       }
+    } else {
+      console.warn(`Attempt ${attempt}/${maxAttempts} connect failed: ${lastErr?.message}`);
     }
-    console.warn(`DB attempt ${attempt} failed: ${lastErr?.message}`);
     await new Promise((r) => setTimeout(r, 3000));
   }
-  throw lastErr;
+  throw lastErr || new Error("Migration failed after all attempts");
 }
 
+console.log("⏳ Running database migration...");
 migrate()
   .then(() => {
-    const server = app.listen(PORT, () => console.log(`EDOM & YOHI running on port ${PORT}`));
-    const shutdown = () => server.close(() => pool.end().then(() => process.exit(0)));
+    const server = app.listen(PORT, () => {
+      console.log(`🚀 EDOM & YOHI running on port ${PORT}`);
+      console.log(`   Cloudinary: ${cloudinaryReady ? "enabled" : "disabled"}`);
+      console.log(`   Resend:     ${resend ? "enabled" : "disabled"}`);
+      console.log(`   Turnstile:  ${TURNSTILE_SECRET ? "enabled" : "disabled"}`);
+    });
+    const shutdown = () => {
+      console.log("Shutting down gracefully...");
+      server.close(() => pool.end().then(() => process.exit(0)));
+      setTimeout(() => process.exit(1), 15000).unref();
+    };
     process.on("SIGTERM", shutdown);
     process.on("SIGINT", shutdown);
   })
   .catch((err) => {
-    console.error("FATAL: database migration failed:", err.message);
+    console.error("❌ FATAL: database migration failed:", err.message);
     process.exit(1);
   });
