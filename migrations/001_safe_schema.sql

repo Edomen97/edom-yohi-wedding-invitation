@@ -1,0 +1,3 @@
+git add migrations/001_safe_schema.sql
+git commit -m "add migration file"
+git push
