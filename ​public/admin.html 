@@ -1,151 +1,583 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<title>Admin — EDOM &amp; Yohi</title>
-<style>
-[hidden]{display:none!important}
-:root{--black:#080808;--gold:#D4AF37;--gold3:#B8912E;--line:rgba(212,175,55,.25);--text:#EDE3D0;--muted:#A89880;--red:#e0796f;--green:#7dd3a0}
-*{box-sizing:border-box}
-body{margin:0;background:var(--black);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;padding:18px 14px;min-height:100vh}
-.wrap{max-width:1040px;margin:0 auto}
-h1{font-family:Georgia,serif;color:var(--gold);font-weight:400;text-align:center;margin:0 0 4px;font-size:24px}
-h2{font-family:Georgia,serif;color:var(--gold);font-weight:400;font-size:18px;margin:0 0 10px}
-.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
-.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:rgba(255,255,255,.02);margin-bottom:16px}
-input,select,textarea,button{font:inherit;font-size:14px}
-input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#111;color:var(--text);margin-bottom:8px;min-height:42px}
-button,.button{cursor:pointer;border-radius:999px;padding:9px 18px;border:1px solid var(--gold);background:var(--gold);color:#000;font-weight:600;text-decoration:none;display:inline-block;min-height:40px;text-align:center}
-button:hover,.button:hover{opacity:.9}
-button:disabled{opacity:.5;cursor:not-allowed}
-.ghost{background:transparent;color:var(--gold)}
-.danger{border-color:var(--red);background:transparent;color:var(--red)}
-.small{padding:6px 12px;font-size:12px;min-height:32px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.row>*{flex:0 0 auto}
-.between{justify-content:space-between}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
-.tabs button{flex:1 1 auto}
-.tabs button.ghost{color:var(--gold)}
-.msg{font-size:13px;margin:8px 0 0;min-height:1em}
-.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
-.muted{color:var(--muted);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.stat{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
-.stat b{display:block;font-family:Georgia,serif;font-size:26px;color:#F3E3A8;font-weight:600}
-.stat span{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--gold3);font-weight:500;text-transform:uppercase;letter-spacing:1px;font-size:11px}
-.entry{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.entry-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
-.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;text-transform:uppercase;letter-spacing:1px}
-.tag.approved{color:var(--green)}.tag.rejected,.tag.hidden{color:var(--red)}.tag.pending{color:var(--gold)}
-.entry p{margin:6px 0;white-space:pre-wrap;word-break:break-word}
-.sig-thumb{max-width:260px;height:90px;object-fit:contain;background:rgba(255,255,255,.05);border-radius:8px;display:block;margin:6px 0}
-.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
-.media-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#111;padding-bottom:8px}
-.media-item img,.media-item video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.media-item .body{padding:8px}
-.media-item input,.media-item select{font-size:13px;min-height:36px}
-.media-item .acts{display:flex;gap:6px;flex-wrap:wrap}
-</style>
-</head>
-<body>
-<main class="wrap">
-  <h1>EDOM &amp; Yohi — Admin</h1>
-  <p class="sub">Private control panel</p>
+/* ============================================================================
+   EDOM & YOHI — Admin dashboard
+   Wires the admin.html page to the server.js API endpoints.
+   ============================================================================ */
 
-  <section id="loginView" class="card" style="max-width:420px;margin:0 auto">
-    <input id="pwd" type="password" placeholder="Admin password" autocomplete="current-password">
-    <button id="loginBtn" type="button">Sign in</button>
-    <p id="loginMsg" class="msg"></p>
-  </section>
+const $  = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 
-  <section id="dashView" hidden>
-    <div class="row between">
-      <span class="muted">Signed in</span>
-      <button id="logoutBtn" class="ghost small" type="button">Sign out</button>
-    </div>
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "html") node.innerHTML = v;
+    else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+    else if (v !== null && v !== undefined) node.setAttribute(k, v);
+  }
+  for (const c of children) {
+    if (c == null) continue;
+    node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return node;
+}
 
-    <nav class="tabs">
-      <button type="button" data-tab="overview">Overview</button>
-      <button type="button" data-tab="wishes" class="ghost">Wishes &amp; signatures</button>
-      <button type="button" data-tab="rsvps" class="ghost">RSVPs</button>
-      <button type="button" data-tab="media" class="ghost">Media</button>
-      <button type="button" data-tab="guests" class="ghost">Guest list</button>
-    </nav>
+function msg(target, text, type = "") {
+  const node = typeof target === "string" ? $(target) : target;
+  if (!node) return;
+  node.textContent = text;
+  node.className = "msg " + type;
+}
 
-    <section class="card" data-panel="overview">
-      <h2>Overview</h2>
-      <div id="statGrid" class="stats"></div>
-      <p class="muted">Visitor analytics are not tracked in this version.</p>
-    </section>
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    credentials: "same-origin",
+    headers: Object.assign({ "Content-Type": "application/json" }, opts.headers || {}),
+    method: opts.method,
+    body: opts.body,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
 
-    <section class="card" data-panel="wishes" hidden>
-      <h2>Guestbook moderation</h2>
-      <div class="row">
-        <select id="wStatus" style="width:auto">
-          <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-          <option value="hidden">Hidden</option>
-        </select>
-        <select id="wKind" style="width:auto">
-          <option value="">All entries</option>
-          <option value="signatures">Signatures only</option>
-        </select>
-        <a id="wCsv" class="button ghost small" href="/api/admin/wishes.csv">Download CSV</a>
-      </div>
-      <div id="wishAdmin"></div>
-    </section>
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[c]));
 
-    <section class="card" data-panel="rsvps" hidden>
-      <h2>RSVP responses</h2>
-      <div class="row">
-        <input id="rSearch" placeholder="Search name, email or phone" style="width:auto;flex:1 1 220px">
-        <button id="rSearchBtn" class="small" type="button">Search</button>
-        <a class="button ghost small" href="/api/admin/rsvps.csv">Download CSV</a>
-      </div>
-      <p id="rCount" class="muted"></p>
-      <div id="rsvpAdmin" class="table-wrap"></div>
-    </section>
+/* ============================================================================
+   AUTH
+   ============================================================================ */
+async function checkSession() {
+  try {
+    await api("/api/admin/me");
+    showDash();
+  } catch {
+    $("#dashView").hidden = true;
+    $("#loginView").hidden = false;
+  }
+}
 
-    <section class="card" data-panel="media" hidden>
-      <h2>Upload media</h2>
-      <input id="uFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime">
-      <select id="uCategory"></select>
-      <input id="uCapEn" placeholder="Caption (English)" maxlength="200">
-      <input id="uCapAm" placeholder="Caption (Amharic)" maxlength="200">
-      <button id="uploadBtn" type="button">Upload</button>
-      <p id="uMsg" class="msg"></p>
+function showDash() {
+  $("#loginView").hidden = true;
+  $("#dashView").hidden = false;
+  loadOverview();
+  loadCategories();
+  setTab("overview");
+}
 
-      <h2 style="margin-top:20px">New category</h2>
-      <input id="cSlug" placeholder="Slug, e.g. honeymoon" maxlength="40">
-      <input id="cEn" placeholder="Name (English)" maxlength="80">
-      <input id="cAm" placeholder="Name (Amharic)" maxlength="80">
-      <button id="catBtn" class="small" type="button">Add category</button>
-      <p id="cMsg" class="msg"></p>
+$("#loginBtn").addEventListener("click", async () => {
+  msg("#loginMsg", "");
+  const password = $("#pwd").value;
+  if (!password) return msg("#loginMsg", "Please enter your password.", "err");
+  try {
+    await api("/api/admin/login", {
+      method: "POST",
+      body: JSON.stringify({ password }),
+    });
+    $("#pwd").value = "";
+    showDash();
+  } catch (e) {
+    msg("#loginMsg", e.message, "err");
+  }
+});
 
-      <div id="mediaAdmin" class="media-grid"></div>
-    </section>
+$("#pwd").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("#loginBtn").click();
+});
 
-    <section class="card" data-panel="guests" hidden>
-      <h2>Add guest</h2>
-      <input id="gName" placeholder="Full name *" maxlength="100">
-      <input id="gEmail" placeholder="Email" maxlength="150">
-      <input id="gPhone" placeholder="Phone" maxlength="30">
-      <input id="gNotes" placeholder="Notes" maxlength="300">
-      <button id="addGuestBtn" type="button">Add guest</button>
-      <p id="guestMsg" class="msg"></p>
-      <div id="guestList" class="table-wrap" style="margin-top:14px"></div>
-    </section>
-  </section>
-</main>
-<script src="/admin.js"></script>
-</body>
-</html>
+$("#logoutBtn").addEventListener("click", async () => {
+  try { await api("/api/admin/logout", { method: "POST" }); } catch {}
+  $("#dashView").hidden = true;
+  $("#loginView").hidden = false;
+});
+
+/* ============================================================================
+   TABS
+   ============================================================================ */
+const PANELS = ["overview", "wishes", "rsvps", "media", "guests"];
+
+function setTab(name) {
+  $$(".tabs button").forEach((btn) => {
+    const active = btn.dataset.tab === name;
+    btn.classList.toggle("ghost", !active);
+  });
+  $$("[data-panel]").forEach((panel) => {
+    panel.hidden = panel.dataset.panel !== name;
+  });
+  if (name === "wishes") loadWishes();
+  if (name === "rsvps") loadRsvps();
+  if (name === "media") { loadCategories(); loadMedia(); }
+  if (name === "guests") loadGuests();
+  if (name === "overview") loadOverview();
+}
+
+$$(".tabs button").forEach((btn) => {
+  btn.addEventListener("click", () => setTab(btn.dataset.tab));
+});
+
+/* ============================================================================
+   OVERVIEW
+   ============================================================================ */
+async function loadOverview() {
+  try {
+    const s = await api("/api/admin/stats");
+    const grid = $("#statGrid");
+    grid.innerHTML = "";
+    const stats = [
+      { label: "RSVPs", value: s.rsvps_total },
+      { label: "Confirmed guests", value: s.confirmed_guests },
+      { label: "Declined", value: s.declined },
+      { label: "Wishes", value: s.wishes_total },
+      { label: "Pending wishes", value: s.wishes_pending },
+      { label: "Signatures", value: s.signatures_total },
+      { label: "Photos", value: s.photos },
+      { label: "Videos", value: s.videos },
+    ];
+    for (const stat of stats) {
+      grid.appendChild(
+        el("div", { class: "stat" },
+          el("b", {}, String(stat.value)),
+          el("span", {}, stat.label),
+        )
+      );
+    }
+  } catch (e) {
+    $("#statGrid").innerHTML = `<p class="msg err">${esc(e.message)}</p>`;
+  }
+}
+
+/* ============================================================================
+   WISHES
+   ============================================================================ */
+async function loadWishes() {
+  const status = $("#wStatus").value;
+  const kind = $("#wKind").value;
+  const q = new URLSearchParams();
+  if (status) q.set("status", status);
+  if (kind) q.set("kind", kind);
+
+  const csv = $("#wCsv");
+  csv.href = "/api/admin/wishes.csv" + (q.toString() ? "?" + q.toString() : "");
+
+  try {
+    const list = await api("/api/admin/wishes" + (q.toString() ? "?" + q.toString() : ""));
+    const root = $("#wishAdmin");
+    root.innerHTML = "";
+    if (!list.length) {
+      root.innerHTML = '<p class="muted">No entries match the current filter.</p>';
+      return;
+    }
+    for (const w of list) {
+      const head = el("div", { class: "entry-head" },
+        el("strong", {}, w.name),
+        el("span", { class: "tag " + w.status }, w.status),
+        el("span", { class: "tag" }, w.language === "am" ? "አማርኛ" : "English"),
+        el("span", { class: "muted" }, new Date(w.created_at).toLocaleString()),
+      );
+
+      const body = el("div", {});
+      if (w.message) body.appendChild(el("p", {}, w.message));
+      if (w.signature_url) {
+        const img = el("img", {
+          class: "sig-thumb",
+          src: w.signature_url,
+          alt: "Signature",
+          loading: "lazy",
+        });
+        body.appendChild(img);
+      }
+
+      const actions = el("div", { class: "row", style: "margin-top:10px" });
+      for (const status of ["approved", "rejected", "hidden"]) {
+        if (w.status === status) continue;
+        actions.appendChild(el("button", {
+          class: "small ghost",
+          onclick: async () => {
+            try {
+              await api("/api/admin/wishes/" + w.id, {
+                method: "PATCH",
+                body: JSON.stringify({ status }),
+              });
+              loadWishes();
+              loadOverview();
+            } catch (e) { alert(e.message); }
+          },
+        }, "Mark " + status));
+      }
+      actions.appendChild(el("button", {
+        class: "small danger",
+        onclick: async () => {
+          if (!confirm("Delete this entry permanently?")) return;
+          try {
+            await api("/api/admin/wishes/" + w.id, { method: "DELETE" });
+            loadWishes();
+            loadOverview();
+          } catch (e) { alert(e.message); }
+        },
+      }, "Delete"));
+
+      root.appendChild(el("div", { class: "entry" }, head, body, actions));
+    }
+  } catch (e) {
+    $("#wishAdmin").innerHTML = `<p class="msg err">${esc(e.message)}</p>`;
+  }
+}
+
+$("#wStatus").addEventListener("change", loadWishes);
+$("#wKind").addEventListener("change", loadWishes);
+
+/* ============================================================================
+   RSVPs
+   ============================================================================ */
+async function loadRsvps() {
+  const q = $("#rSearch").value.trim();
+  const url = "/api/admin/rsvps" + (q ? "?q=" + encodeURIComponent(q) : "");
+  try {
+    const list = await api(url);
+    $("#rCount").textContent = list.length + " response" + (list.length === 1 ? "" : "s");
+    const wrap = $("#rsvpAdmin");
+    wrap.innerHTML = "";
+    if (!list.length) {
+      wrap.innerHTML = '<p class="muted">No RSVPs yet.</p>';
+      return;
+    }
+    const table = el("table", {},
+      el("thead", {},
+        el("tr", {},
+          el("th", {}, "Name"),
+          el("th", {}, "Email"),
+          el("th", {}, "Phone"),
+          el("th", {}, "Attending"),
+          el("th", {}, "Guests"),
+          el("th", {}, "Message"),
+          el("th", {}, "Date"),
+          el("th", {}, ""),
+        ),
+      ),
+    );
+    const tbody = el("tbody", {});
+    for (const r of list) {
+      const tr = el("tr", {},
+        el("td", {}, r.name),
+        el("td", {}, r.email || "—"),
+        el("td", {}, r.phone || "—"),
+        el("td", {}, r.attending ? "Yes" : "No"),
+        el("td", {}, String(r.guests)),
+        el("td", {}, r.message || "—"),
+        el("td", {}, new Date(r.created_at).toLocaleDateString()),
+        el("td", {},
+          el("button", {
+            class: "small danger",
+            onclick: async () => {
+              if (!confirm("Delete this response?")) return;
+              try {
+                await api("/api/admin/rsvps/" + r.id, { method: "DELETE" });
+                loadRsvps();
+                loadOverview();
+              } catch (e) { alert(e.message); }
+            },
+          }, "Delete"),
+        ),
+      );
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+  } catch (e) {
+    $("#rsvpAdmin").innerHTML = `<p class="msg err">${esc(e.message)}</p>`;
+  }
+}
+
+$("#rSearchBtn").addEventListener("click", loadRsvps);
+$("#rSearch").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") loadRsvps();
+});
+
+/* ============================================================================
+   MEDIA
+   ============================================================================ */
+async function loadCategories() {
+  try {
+    const list = await api("/api/categories");
+    const sel = $("#uCategory");
+    const current = sel.value;
+    sel.innerHTML = "";
+    for (const c of list) {
+      sel.appendChild(el("option", { value: c.slug }, `${c.name_en} / ${c.name_am}`));
+    }
+    if (current) sel.value = current;
+  } catch (e) {
+    console.warn("Categories unavailable", e);
+  }
+}
+
+async function loadMedia() {
+  try {
+    const list = await api("/api/media");
+    const root = $("#mediaAdmin");
+    root.innerHTML = "";
+    if (!list.length) {
+      root.innerHTML = '<p class="muted">No media uploaded yet.</p>';
+      return;
+    }
+    const categories = await api("/api/categories").catch(() => []);
+    for (const m of list) {
+      const container = el("div", { class: "media-item" });
+      if (m.type === "video") {
+        container.appendChild(el("video", {
+          src: m.url,
+          controls: true,
+          preload: "metadata",
+        }));
+      } else {
+        container.appendChild(el("img", {
+          src: m.url,
+          alt: m.caption_en || "Wedding media",
+          loading: "lazy",
+        }));
+      }
+
+      const body = el("div", { class: "body" });
+      const catSelect = el("select", {});
+      for (const c of categories) {
+        catSelect.appendChild(
+          el("option", { value: c.slug, selected: c.slug === m.category ? "" : null },
+            c.name_en)
+        );
+      }
+      catSelect.addEventListener("change", async () => {
+        try {
+          await api("/api/admin/media/" + m.id, {
+            method: "PATCH",
+            body: JSON.stringify({ category: catSelect.value }),
+          });
+        } catch (e) { alert(e.message); }
+      });
+      body.appendChild(catSelect);
+
+      const capEn = el("input", {
+        type: "text",
+        placeholder: "Caption (EN)",
+        value: m.caption_en || "",
+        maxlength: "200",
+      });
+      const capAm = el("input", {
+        type: "text",
+        placeholder: "Caption (AM)",
+        value: m.caption_am || "",
+        maxlength: "200",
+      });
+      body.appendChild(capEn);
+      body.appendChild(capAm);
+
+      const saveCaption = el("button", {
+        class: "small ghost",
+        onclick: async () => {
+          try {
+            await api("/api/admin/media/" + m.id, {
+              method: "PATCH",
+              body: JSON.stringify({
+                caption_en: capEn.value.trim(),
+                caption_am: capAm.value.trim(),
+              }),
+            });
+            alert("Saved");
+          } catch (e) { alert(e.message); }
+        },
+      }, "Save captions");
+      body.appendChild(saveCaption);
+
+      const acts = el("div", { class: "acts", style: "margin-top:8px" });
+      if (!m.is_featured) {
+        acts.appendChild(el("button", {
+          class: "small ghost",
+          onclick: async () => {
+            try {
+              await api("/api/admin/media/" + m.id + "/feature", { method: "PATCH" });
+              loadMedia();
+            } catch (e) { alert(e.message); }
+          },
+        }, "Set as featured"));
+      } else {
+        acts.appendChild(el("span", { class: "tag approved" }, "Featured"));
+      }
+      acts.appendChild(el("button", {
+        class: "small danger",
+        onclick: async () => {
+          if (!confirm("Delete this media permanently?")) return;
+          try {
+            await api("/api/admin/media/" + m.id, { method: "DELETE" });
+            loadMedia();
+            loadOverview();
+          } catch (e) { alert(e.message); }
+        },
+      }, "Delete"));
+      body.appendChild(acts);
+
+      container.appendChild(body);
+      root.appendChild(container);
+    }
+  } catch (e) {
+    $("#mediaAdmin").innerHTML = `<p class="msg err">${esc(e.message)}</p>`;
+  }
+}
+
+$("#uploadBtn").addEventListener("click", async () => {
+  const input = $("#uFiles");
+  const files = Array.from(input.files || []);
+  if (!files.length) return msg("#uMsg", "Choose at least one file.", "err");
+
+  $("#uploadBtn").disabled = true;
+  msg("#uMsg", "Uploading…");
+
+  const category = $("#uCategory").value || "general";
+  const captionEn = $("#uCapEn").value.trim();
+  const captionAm = $("#uCapAm").value.trim();
+
+  let uploaded = 0;
+  let failed = 0;
+
+  for (const file of files) {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("category", category);
+    fd.append("caption_en", captionEn);
+    fd.append("caption_am", captionAm);
+
+    try {
+      const res = await fetch("/api/admin/media", {
+        method: "POST",
+        body: fd,
+        credentials: "same-origin",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      uploaded++;
+    } catch (e) {
+      failed++;
+      console.error("Upload failed:", file.name, e.message);
+    }
+  }
+
+  input.value = "";
+  $("#uCapEn").value = "";
+  $("#uCapAm").value = "";
+  $("#uploadBtn").disabled = false;
+
+  if (failed === 0) {
+    msg("#uMsg", `Uploaded ${uploaded} file${uploaded === 1 ? "" : "s"}.`, "ok");
+  } else {
+    msg("#uMsg", `Uploaded ${uploaded}, failed ${failed}.`, "err");
+  }
+  loadMedia();
+  loadOverview();
+});
+
+$("#catBtn").addEventListener("click", async () => {
+  msg("#cMsg", "");
+  const payload = {
+    slug: $("#cSlug").value.trim().toLowerCase(),
+    name_en: $("#cEn").value.trim(),
+    name_am: $("#cAm").value.trim(),
+  };
+  if (!payload.slug || !payload.name_en) {
+    return msg("#cMsg", "Slug and English name are required.", "err");
+  }
+  try {
+    await api("/api/admin/categories", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    msg("#cMsg", "Category added.", "ok");
+    $("#cSlug").value = "";
+    $("#cEn").value = "";
+    $("#cAm").value = "";
+    loadCategories();
+  } catch (e) {
+    msg("#cMsg", e.message, "err");
+  }
+});
+
+/* ============================================================================
+   GUESTS
+   ============================================================================ */
+async function loadGuests() {
+  try {
+    const list = await api("/api/admin/guests");
+    const wrap = $("#guestList");
+    wrap.innerHTML = "";
+    if (!list.length) {
+      wrap.innerHTML = '<p class="muted">No guests added yet.</p>';
+      return;
+    }
+    const table = el("table", {},
+      el("thead", {},
+        el("tr", {},
+          el("th", {}, "Name"),
+          el("th", {}, "Email"),
+          el("th", {}, "Phone"),
+          el("th", {}, "Notes"),
+          el("th", {}, ""),
+        ),
+      ),
+    );
+    const tbody = el("tbody", {});
+    for (const g of list) {
+      const tr = el("tr", {},
+        el("td", {}, g.name),
+        el("td", {}, g.email || "—"),
+        el("td", {}, g.phone || "—"),
+        el("td", {}, g.notes || "—"),
+        el("td", {},
+          el("button", {
+            class: "small danger",
+            onclick: async () => {
+              if (!confirm("Delete this guest?")) return;
+              try {
+                await api("/api/admin/guests/" + g.id, { method: "DELETE" });
+                loadGuests();
+              } catch (e) { alert(e.message); }
+            },
+          }, "Delete"),
+        ),
+      );
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+  } catch (e) {
+    $("#guestList").innerHTML = `<p class="msg err">${esc(e.message)}</p>`;
+  }
+}
+
+$("#addGuestBtn").addEventListener("click", async () => {
+  msg("#guestMsg", "");
+  const payload = {
+    name: $("#gName").value.trim(),
+    email: $("#gEmail").value.trim(),
+    phone: $("#gPhone").value.trim(),
+    notes: $("#gNotes").value.trim(),
+  };
+  if (payload.name.length < 2) {
+    return msg("#guestMsg", "Please enter a name.", "err");
+  }
+  try {
+    await api("/api/admin/guests", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    msg("#guestMsg", "Guest added.", "ok");
+    $("#gName").value = "";
+    $("#gEmail").value = "";
+    $("#gPhone").value = "";
+    $("#gNotes").value = "";
+    loadGuests();
+  } catch (e) {
+    msg("#guestMsg", e.message, "err");
+  }
+});
+
+/* ============================================================================
+   INIT
+   ============================================================================ */
+checkSession();
