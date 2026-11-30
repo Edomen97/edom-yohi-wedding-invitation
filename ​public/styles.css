@@ -18,6 +18,7 @@ body{margin:0;background:var(--black);color:var(--text);font-family:var(--sans);
 a{color:var(--gold);text-decoration:none}
 button,input,select,textarea{font:inherit}
 img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .wrap{max-width:820px;margin:0 auto;padding:0 20px}
 .center{text-align:center}
 .muted{color:var(--muted)}
@@ -85,7 +86,8 @@ body.lang-am .label{letter-spacing:0;font-size:13px}
 .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:620px){.gallery{grid-template-columns:repeat(3,1fr);gap:14px}}
 .item{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#101010}
-.item img,.item video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}
+.item img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}
+.item video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:default}
 .item .cap{display:flex;flex-direction:column;padding:8px 10px;font-size:12px;color:var(--muted);text-align:center}
 .item .cap small{color:var(--gold3);font-size:10px;letter-spacing:1px;text-transform:uppercase}
 
@@ -140,7 +142,11 @@ body.lang-am .status{font-size:15px}
 .foot .n{font-family:var(--script);font-size:40px;color:var(--gold);margin:0}
 .foot p{color:var(--muted);font-size:12px;letter-spacing:1px;margin:6px 0 0}
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Reduced motion: turn off animations, but keep the rings fully drawn */
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rings .r{stroke-dashoffset:0}
+}
 
 /* Print: only the QR block */
 @media print{
