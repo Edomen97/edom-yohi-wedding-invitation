@@ -808,4 +808,4 @@ migrate()
   .catch((err) => {
     console.error("❌ FATAL: database migration failed:", err.message);
     process.exit(1);
-  });
+  }); 
