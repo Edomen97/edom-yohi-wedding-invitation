@@ -2,13 +2,14 @@
 (() => {
   "use strict";
 
-  /* Existing wedding date kept exactly as before. CONFIRM THIS (see notes). */
+  /* Countdown target. CONFIRM the Gregorian date: 2029-05-28 is a Thursday, not Monday. */
   const TARGET = new Date("2029-05-28T10:00:00+03:00").getTime();
   const LANG_KEY = "ey_lang";
   const $ = (s) => document.querySelector(s);
 
   /* [English, Amharic] */
   const T = {
+    doc_title: ["EDOM & Yohi — Wedding Invitation", "ኤዶም እና ዮሂ — የሰርግ ግብዣ"],
     nav_story: ["Our Story", "ታሪካችን"],
     nav_details: ["Details", "ዝርዝሮች"],
     nav_gallery: ["Gallery", "ጋለሪ"],
@@ -132,6 +133,14 @@
   };
   const cdn = (url, tr) => (url && url.includes("/upload/") ? url.replace("/upload/", `/upload/${tr}/`) : url);
 
+  /* Fetches JSON and throws on non-2xx so callers never treat an error object as data */
+  async function getJson(url) {
+    const res = await fetch(url);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "server_error");
+    return data;
+  }
+
   function el(tag, attrs = {}, kids = []) {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -152,6 +161,7 @@
   /* ---------- Language ---------- */
   function applyLang() {
     document.documentElement.lang = lang;
+    document.title = t("doc_title");
     document.body.classList.toggle("lang-am", lang === "am");
     document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = t(n.dataset.i18n); });
     $("#langToggle").textContent = lang === "am" ? "English" : "አማርኛ";
@@ -177,7 +187,7 @@
   /* ---------- Turnstile (optional) ---------- */
   async function initTurnstile() {
     try {
-      const cfg = await fetch("/api/config").then((r) => r.json());
+      const cfg = await getJson("/api/config");
       siteKey = cfg.turnstileSiteKey || null;
     } catch {
       siteKey = null;
@@ -265,11 +275,12 @@
   /* ---------- Guestbook ---------- */
   async function loadWishes() {
     try {
-      wishes = await fetch("/api/wishes").then((r) => r.json());
-      renderWishes();
+      const data = await getJson("/api/wishes");
+      wishes = Array.isArray(data) ? data : [];
     } catch {
       wishes = [];
     }
+    renderWishes();
   }
 
   function renderWishes() {
@@ -301,20 +312,25 @@
     if (name.length < 2) return setStatus(st, "err", errText("name_required"));
     if (!message && !hasInk) return setStatus(st, "err", errText("wish_or_signature_required"));
 
-    const fd = new FormData();
-    fd.append("name", name);
-    fd.append("language", $("#wishLang").value);
-    fd.append("message", message);
-    fd.append("website", $("#wishWebsite").value);
-    fd.append("cf-turnstile-response", tsToken("wish"));
-    if (hasInk) fd.append("signature", await canvasBlob(), "signature.png");
-
     btn.disabled = true;
     setStatus(st, "", t("sending"));
     try {
+      const fd = new FormData();
+      fd.append("name", name);
+      fd.append("language", $("#wishLang").value);
+      fd.append("message", message);
+      fd.append("website", $("#wishWebsite").value);
+      fd.append("cf-turnstile-response", tsToken("wish"));
+      if (hasInk) {
+        const blob = await canvasBlob();
+        if (!blob) throw new Error("signature_invalid");
+        fd.append("signature", blob, "signature.png");
+      }
+
       const res = await fetch("/api/wishes", { method: "POST", body: fd });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error);
+      if (!res.ok) throw new Error(data.error || "server_error");
+
       $("#wishForm").reset();
       clearSig();
       tsReset("wish");
@@ -359,7 +375,8 @@
         body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error);
+      if (!res.ok) throw new Error(data.error || "server_error");
+
       $("#rsvpForm").reset();
       tsReset("rsvp");
       setStatus(st, "ok", t("rsvp_ok"));
@@ -374,17 +391,15 @@
   /* ---------- Gallery ---------- */
   async function loadMedia() {
     try {
-      const [m, c] = await Promise.all([
-        fetch("/api/media").then((r) => r.json()),
-        fetch("/api/categories").then((r) => r.json()),
-      ]);
-      media = m;
-      categories = c;
-      renderHero();
-      renderAll();
+      const [m, c] = await Promise.all([getJson("/api/media"), getJson("/api/categories")]);
+      media = Array.isArray(m) ? m : [];
+      categories = Array.isArray(c) ? c : [];
     } catch {
       media = [];
+      categories = [];
     }
+    renderHero();
+    renderAll();
   }
 
   function renderHero() {
