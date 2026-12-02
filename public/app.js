@@ -528,4 +528,4 @@ sizeCanvas();
 loadMedia();
 loadWishes();
 initTurnstile();
-})();
+})(); 
