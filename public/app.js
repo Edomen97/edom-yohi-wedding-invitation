@@ -2,7 +2,7 @@
 (() => {
 "use strict";
 
-/* Countdown target. CONFIRM the Gregorian date: 2029-05-28 is a Thursday, not Monday. */
+/* Countdown target. */
 const TARGET = new Date("2029-05-28T10:00:00+03:00").getTime();
 const LANG_KEY = "ey_lang";
 const $ = (s) => document.querySelector(s);
@@ -40,8 +40,8 @@ letter_3: [
 letter_sig: ["— Edom", "— ኤዶም"],
 verse_kicker: ["The Word That Guides Us", "የምንመራበት ቃል"],
 verse_title: ["Our Bible Verse", "የመጽሐፍ ቅዱስ ጥቅስ"],
-verse_1_ref: ["1 Corinthians 13:4–7", "1 ቆሮንቶስ 13:4–7 (እንግሊዝኛ ጽሑፍ)"],
-verse_2_ref: ["Ecclesiastes 4:9", "መክብብ 4:9 (እንግሊዝኛ ጽሑፍ)"],
+verse_1_ref: ["1 Corinthians 13:4–7", "1 ቆሮንቶስ 13:4–7"],
+verse_2_ref: ["Ecclesiastes 4:9", "መክብብ 4:9"],
 details_kicker: ["The Celebration", "የሰርጉ ዝግጅት"],
 details_title: ["When & Where", "መቼ እና የት"],
 label_date: ["Date", "ቀን"],
@@ -133,6 +133,7 @@ return "";
 };
 const cdn = (url, tr) => (url && url.includes("/upload/") ? url.replace("/upload/", `/upload/${tr}/`) : url);
 
+/* Fetches JSON and throws on non-2xx so callers never treat an error object as data */
 async function getJson(url) {
 const res = await fetch(url);
 const data = await res.json().catch(() => ({}));
@@ -157,6 +158,7 @@ node.className = "status" + (type ? " " + type : "");
 node.textContent = text || "";
 }
 
+/* ---------- Language ---------- */
 function applyLang() {
 document.documentElement.lang = lang;
 document.title = t("doc_title");
@@ -172,6 +174,7 @@ renderGallery();
 renderWishes();
 }
 
+/* ---------- Countdown ---------- */
 function tick() {
 const s = Math.max(0, Math.floor((TARGET - Date.now()) / 1000));
 const pad = (n) => String(n).padStart(2, "0");
@@ -181,6 +184,7 @@ $("#cdMinutes").textContent = pad(Math.floor((s % 3600) / 60));
 $("#cdSeconds").textContent = pad(s % 60);
 }
 
+/* ---------- Turnstile (optional) ---------- */
 async function initTurnstile() {
 try {
 const cfg = await getJson("/api/config");
@@ -207,6 +211,7 @@ document.head.append(s);
 const tsToken = (k) => (siteKey && ts[k] !== undefined && window.turnstile ? window.turnstile.getResponse(ts[k]) : "") || "";
 const tsReset = (k) => { if (siteKey && ts[k] !== undefined && window.turnstile) window.turnstile.reset(ts[k]); };
 
+/* ---------- Signature pad ---------- */
 const canvas = $("#sigCanvas");
 const ctx = canvas.getContext("2d");
 let drawing = false;
@@ -267,6 +272,7 @@ window.addEventListener("resize", sizeCanvas);
 
 const canvasBlob = () => new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 
+/* ---------- Guestbook ---------- */
 async function loadWishes() {
 try {
 const data = await getJson("/api/wishes");
@@ -335,10 +341,12 @@ try {
 } finally {    
   btn.disabled = false;    
 }
+
 });
 
 $("#sigClear").addEventListener("click", clearSig);
 
+/* ---------- RSVP ---------- */
 $("#rsvpForm").addEventListener("submit", async (e) => {
 e.preventDefault();
 const st = $("#rsvpStatus");
@@ -379,8 +387,10 @@ try {
 } finally {    
   btn.disabled = false;    
 }
+
 });
 
+/* ---------- Gallery ---------- */
 async function loadMedia() {
 try {
 const [m, c] = await Promise.all([getJson("/api/media"), getJson("/api/categories")]);
@@ -500,14 +510,17 @@ if (Math.abs(dx) > 50) stepLightbox(dx < 0 ? 1 : -1);
 touchX = null;
 }, { passive: true });
 
+/* ---------- QR print ---------- */
 $("#printBtn").addEventListener("click", () => window.print());
 
+/* ---------- Language toggle ---------- */
 $("#langToggle").addEventListener("click", () => {
 lang = lang === "am" ? "en" : "am";
 try { localStorage.setItem(LANG_KEY, lang); } catch {}
 applyLang();
 });
 
+/* ---------- Boot ---------- */
 applyLang();
 tick();
 setInterval(tick, 1000);
