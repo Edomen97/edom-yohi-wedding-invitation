@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Edom &amp; Yohi</title>
+<style>
+:root{--navy:#0B132B;--gold:#D4AF37;--line:rgba(212,175,55,.25);--text:#EDE3D0;--muted:#A89880;--red:#e0796f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh;padding:24px 16px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-family:Georgia,serif;color:var(--gold);font-weight:400;text-align:center;margin:0 0 6px}
+.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 24px}
+.card{border:1px solid var(--line);border-radius:14px;padding:24px;background:rgba(212,175,55,.04);margin-bottom:18px}
+input,button,textarea,select{font:inherit;font-size:14px;margin-bottom:10px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#111;color:var(--text);width:100%}
+input[type=password]{width:100%}
+button{cursor:pointer;border:1px solid var(--gold);background:var(--gold);color:#000;font-weight:600;width:auto}
+button:hover{opacity:.9}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--gold)}
+button.danger{border-color:var(--red);background:transparent;color:var(--red)}
+button.small{padding:6px 12px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.hidden{display:none!important}
+.msg{font-size:13px;margin:10px 0 0;min-height:1em;color:var(--muted)}
+.msg.err{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--gold);text-transform:uppercase;font-size:11px;letter-spacing:1px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Edom &amp; Yohi — Admin</h1>
+  <p class="sub">Private control panel</p>
+
+  <div id="loginView" class="card">
+    <input id="pwd" type="password" placeholder="Admin password" autocomplete="current-password">
+    <button id="loginBtn" type="button">Sign In</button>
+    <p id="loginMsg" class="msg"></p>
+  </div>
+
+  <div id="dashView" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <span class="msg">Signed in</span>
+      <button id="logoutBtn" class="ghost small" type="button">Sign Out</button>
+    </div>
+
+    <div class="tabs">
+      <button type="button" data-tab="overview">Overview</button>
+      <button type="button" data-tab="rsvps" class="ghost">RSVPs</button>
+      <button type="button" data-tab="wishes" class="ghost">Wishes</button>
+      <button type="button" data-tab="media" class="ghost">Media</button>
+      <button type="button" data-tab="guests" class="ghost">Guests</button>
+    </div>
+
+    <div class="card" data-panel="overview">
+      <h2>Overview</h2>
+      <div id="statGrid" class="row"></div>
+    </div>
+
+    <div class="card hidden" data-panel="rsvps">
+      <h2>RSVPs</h2>
+      <div id="rsvpList"></div>
+    </div>
+
+    <div class="card hidden" data-panel="wishes">
+      <h2>Guest wishes</h2>
+      <div id="wishList"></div>
+    </div>
+
+    <div class="card hidden" data-panel="media">
+      <h2>Media</h2>
+      <input type="file" id="mediaFile" accept="image/*,video/*">
+      <input type="text" id="mediaCaption" placeholder="Caption" maxlength="200">
+      <button id="uploadBtn" type="button">Upload</button>
+      <p id="mediaMsg" class="msg"></p>
+      <div id="mediaGrid" class="row"></div>
+    </div>
+
+    <div class="card hidden" data-panel="guests">
+      <h2>Guest list</h2>
+      <input id="gName" placeholder="Name *" maxlength="100">
+      <input id="gEmail" placeholder="Email" maxlength="150">
+      <input id="gPhone" placeholder="Phone" maxlength="30">
+      <input id="gNotes" placeholder="Notes" maxlength="300">
+      <button id="addGuestBtn" type="button">Add guest</button>
+      <p id="guestMsg" class="msg"></p>
+      <div id="guestList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+function msg(el, text, type){
+  var n = $(el);
+  n.textContent = text;
+  n.className = "msg " + (type || "");
+}
+
+function api(path, opts){
+  opts = opts || {};
+  return fetch(path, {
+    credentials: "same-origin",
+    headers: Object.assign({ "Content-Type": "application/json" }, opts.headers || {}),
+    method: opts.method, body: opts.body
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+      return d;
+    });
+  });
+}
+
+function checkSession(){
+  api("/api/admin/me").then(showDash).catch(function(){
+    $("#dashView").classList.add("hidden");
+    $("#loginView").classList.remove("hidden");
+  });
+}
+
+function showDash(){
+  $("#loginView").classList.add("hidden");
+  $("#dashView").classList.remove("hidden");
+  loadStats();
+  setTab("overview");
+}
+
+function setTab(name){
+  $$("[data-tab]").forEach(function(b){
+    if (b.dataset.tab === name) { b.classList.remove("ghost"); }
+    else { b.classList.add("ghost"); }
+  });
+  $$("[data-panel]").forEach(function(p){
+    if (p.dataset.panel === name) { p.classList.remove("hidden"); }
+    else { p.classList.add("hidden"); }
+  });
+  if (name === "overview") loadStats();
+  if (name === "rsvps") loadRsvps();
+  if (name === "wishes") loadWishes();
+  if (name === "media") loadMedia();
+  if (name === "guests") loadGuests();
+}
+
+$$("[data-tab]").forEach(function(b){
+  b.addEventListener("click", function(){ setTab(b.dataset.tab); });
+});
+
+$("#loginBtn").addEventListener("click", function(){
+  msg("#loginMsg", "");
+  var pwd = $("#pwd").value;
+  if (!pwd) return msg("#loginMsg", "Enter password.", "err");
+  api("/api/admin/login", { method: "POST", body: JSON.stringify({ password: pwd }) })
+    .then(function(){ $("#pwd").value = ""; showDash(); })
+    .catch(function(e){ msg("#loginMsg", e.message, "err"); });
+});
+
+$("#pwd").addEventListener("keydown", function(e){
+  if (e.key === "Enter") $("#loginBtn").click();
+});
+
+$("#logoutBtn").addEventListener("click", function(){
+  api("/api/admin/logout", { method: "POST" }).then(function(){
+    $("#dashView").classList.add("hidden");
+    $("#loginView").classList.remove("hidden");
+  });
+});
+
+function loadStats(){
+  api("/api/admin/stats").then(function(s){
+    var grid = $("#statGrid");
+    grid.innerHTML = "";
+    var stats = [
+      ["RSVPs", s.rsvps_total],
+      ["Confirmed", s.confirmed_guests],
+      ["Declined", s.declined],
+      ["Wishes", s.wishes_total],
+      ["Pending", s.wishes_pending],
+      ["Photos", s.photos],
+      ["Videos", s.videos]
+    ];
+    stats.forEach(function(pair){
+      var div = document.createElement("div");
+      div.className = "card";
+      div.style.padding = "14px";
+      div.style.textAlign = "center";
+      div.style.minWidth = "120px";
+      div.style.flex = "1";
+      div.innerHTML = '<div style="font-size:24px;color:var(--gold);font-weight:600">' + pair[1] + '</div>' +
+                      '<div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">' + pair[0] + '</div>';
+      grid.appendChild(div);
+    });
+  }).catch(function(e){
+    $("#statGrid").innerHTML = '<p class="msg err">' + e.message + '</p>';
+  });
+}
+
+function loadRsvps(){
+  api("/api/admin/rsvps").then(function(list){
+    var el = $("#rsvpList");
+    if (!list.length) { el.innerHTML = '<p class="msg">No RSVPs yet.</p>'; return; }
+    var html = '<table><thead><tr><th>Name</th><th>Email</th><th>Attending</th><th>Guests</th><th>Date</th></tr></thead><tbody>';
+    list.forEach(function(r){
+      html += '<tr><td>' + escapeHtml(r.name) + '</td><td>' + escapeHtml(r.email || "—") + '</td><td>' + (r.attending ? "Yes" : "No") + '</td><td>' + r.guests + '</td><td>' + new Date(r.created_at).toLocaleDateString() + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  }).catch(function(e){
+    $("#rsvpList").innerHTML = '<p class="msg err">' + escapeHtml(e.message) + '</p>';
+  });
+}
+
+function loadWishes(){
+  api("/api/admin/wishes").then(function(list){
+    var el = $("#wishList");
+    if (!list.length) { el.innerHTML = '<p class="msg">No wishes yet.</p>'; return; }
+    var html = '<table><thead><tr><th>Name</th><th>Language</th><th>Status</th><th>Message</th></tr></thead><tbody>';
+    list.forEach(function(w){
+      html += '<tr><td>' + escapeHtml(w.name) + '</td><td>' + w.language + '</td><td>' + w.status + '</td><td>' + escapeHtml(w.message || "—") + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  }).catch(function(e){
+    $("#wishList").innerHTML = '<p class="msg err">' + escapeHtml(e.message) + '</p>';
+  });
+}
+
+function loadMedia(){
+  api("/api/media").then(function(list){
+    var el = $("#mediaGrid");
+    el.innerHTML = "";
+    list.forEach(function(m){
+      var div = document.createElement("div");
+      div.className = "card";
+      div.style.padding = "10px";
+      if (m.type === "video") {
+        div.innerHTML = '<video src="' + m.url + '" controls style="width:100%;max-width:200px"></video>';
+      } else {
+        div.innerHTML = '<img src="' + m.url + '" style="width:100%;max-width:200px;border-radius:8px">';
+      }
+      el.appendChild(div);
+    });
+  }).catch(function(e){
+    $("#mediaGrid").innerHTML = '<p class="msg err">' + escapeHtml(e.message) + '</p>';
+  });
+}
+
+$("#uploadBtn").addEventListener("click", function(){
+  var file = $("#mediaFile").files[0];
+  if (!file) return msg("#mediaMsg", "Choose a file.", "err");
+  var fd = new FormData();
+  fd.append("file", file);
+  fd.append("caption_en", $("#mediaCaption").value.trim());
+  $("#uploadBtn").disabled = true;
+  msg("#mediaMsg", "Uploading…");
+  fetch("/api/admin/media", { method: "POST", body: fd, credentials: "same-origin" })
+    .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d.error || "Upload failed"); return d; }); })
+    .then(function(){
+      $("#mediaFile").value = "";
+      $("#mediaCaption").value = "";
+      msg("#mediaMsg", "Uploaded.", "ok");
+      loadMedia();
+      loadStats();
+    })
+    .catch(function(e){ msg("#mediaMsg", e.message, "err"); })
+    .finally(function(){ $("#uploadBtn").disabled = false; });
+});
+
+function loadGuests(){
+  api("/api/admin/guests").then(function(list){
+    var el = $("#guestList");
+    if (!list.length) { el.innerHTML = '<p class="msg">No guests yet.</p>'; return; }
+    var html = '<table><thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead><tbody>';
+    list.forEach(function(g){
+      html += '<tr><td>' + escapeHtml(g.name) + '</td><td>' + escapeHtml(g.email || "—") + '</td><td>' + escapeHtml(g.phone || "—") + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+  }).catch(function(e){
+    $("#guestList").innerHTML = '<p class="msg err">' + escapeHtml(e.message) + '</p>';
+  });
+}
+
+$("#addGuestBtn").addEventListener("click", function(){
+  msg("#guestMsg", "");
+  var payload = {
+    name: $("#gName").value.trim(),
+    email: $("#gEmail").value.trim(),
+    phone: $("#gPhone").value.trim(),
+    notes: $("#gNotes").value.trim()
+  };
+  if (payload.name.length < 2) return msg("#guestMsg", "Name required.", "err");
+  api("/api/admin/guests", { method: "POST", body: JSON.stringify(payload) })
+    .then(function(){
+      msg("#guestMsg", "Guest added.", "ok");
+      $("#gName").value = "";
+      $("#gEmail").value = "";
+      $("#gPhone").value = "";
+      $("#gNotes").value = "";
+      loadGuests();
+    })
+    .catch(function(e){ msg("#guestMsg", e.message, "err"); });
+});
+
+function escapeHtml(s){
+  return String(s || "").replace(/[&<>"']/g, function(c){
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+checkSession();
+</script>
+</body>
+</html>
