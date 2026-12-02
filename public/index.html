@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EDOM &amp; YOHI — Wedding Invitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&family=Noto+Sans+Ethiopic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#080808; --gold:#D4AF37; --gold2:#F3E3A8; --text:#EDE3D0; --muted:#A89880;
+  --line:rgba(212,175,55,.22); --serif:"Cormorant Garamond",Georgia,serif; --script:"Great Vibes",cursive; --am:"Noto Sans Ethiopic",sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--black); color:var(--text); font-family:var(--am); overflow-x:hidden; line-height:1.6; }
+img { max-width:100%; display:block; }
+.hidden { display:none!important; }
+
+/* HERO */
+.hero { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:100px 20px 60px; background:radial-gradient(ellipse at 50% 0%, rgba(212,175,55,.15), transparent 60%), var(--black); }
+.rings { width:100px; height:100px; margin-bottom:20px; animation:draw 2s ease forwards; }
+@keyframes draw { from { stroke-dashoffset: 270; } to { stroke-dashoffset: 0; } }
+.kicker { font-family:var(--serif); font-size:16px; color:var(--gold); font-style:italic; margin:0 0 10px; }
+.names { font-family:var(--script); font-size:clamp(50px,15vw,100px); color:var(--gold2); margin:0; font-weight:400; line-height:1; }
+.tagline { font-size:16px; color:var(--gold2); max-width:500px; margin:20px auto 0; }
+.cd { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:500px; margin:40px auto 0; width:100%; }
+.cd div { border:1px solid var(--line); border-radius:12px; padding:12px 5px; background:rgba(255,255,255,.02); }
+.cd b { display:block; font-family:var(--serif); font-size:32px; color:var(--gold2); }
+.cd span { font-size:11px; color:var(--muted); text-transform:uppercase; }
+
+/* SECTIONS */
+.sec { padding:60px 20px; border-top:1px solid var(--line); max-width:800px; margin:0 auto; }
+.sec-title { font-family:var(--script); font-size:40px; color:var(--gold); text-align:center; margin:0 0 20px; }
+.card { border:1px solid var(--line); border-radius:16px; padding:24px; background:rgba(255,255,255,.02); margin-bottom:16px; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media(max-width:600px) { .grid { grid-template-columns:1fr; } }
+input, select, textarea { width:100%; padding:12px; border-radius:8px; border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--text); font-family:var(--am); margin-bottom:12px; }
+.btn { background:var(--gold); color:#000; border:none; border-radius:99px; padding:14px 28px; font-weight:bold; cursor:pointer; width:100%; font-family:var(--am); }
+.btn:hover { opacity:0.8; }
+.status { text-align:center; font-size:14px; margin-top:10px; color:var(--gold); }
+
+/* GALLERY & WISHES */
+.gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
+.gallery img { border-radius:8px; object-fit:cover; aspect-ratio:1; }
+.wish-item { border-left:2px solid var(--gold); padding-left:16px; margin-bottom:16px; }
+.wish-name { font-weight:bold; color:var(--gold2); }
+.wish-msg { font-size:15px; margin-top:4px; }
+
+.footer { text-align:center; padding:40px 20px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <svg class="rings" viewBox="0 0 120 120">
+    <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFD600"/><stop offset="100%" stop-color="#D4AF37"/></linearGradient></defs>
+    <circle cx="46" cy="66" r="28" fill="none" stroke="url(#gg)" stroke-width="3" stroke-dasharray="270" stroke-dashoffset="270" style="animation:draw 2s forwards"/>
+    <circle cx="74" cy="66" r="28" fill="none" stroke="url(#gg)" stroke-width="3" stroke-dasharray="270" stroke-dashoffset="270" style="animation:draw 2s 0.5s forwards"/>
+  </svg>
+  <p class="kicker">የሰርግ በዓል</p>
+  <h1 class="names">Edom & Yohi</h1>
+  <p class="tagline">ሁለት ልቦች። አንድ ቃል ኪዳን። አንድ ውብ ዘላለም።</p>
+  
+  <div class="cd">
+    <div><b id="cd-d">00</b><span>ቀናት</span></div>
+    <div><b id="cd-h">00</b><span>ሰዓታት</span></div>
+    <div><b id="cd-m">00</b><span>ደቂቃ</span></div>
+    <div><b id="cd-s">00</b><span>ሰከንድ</span></div>
+  </div>
+</section>
+
+<!-- DETAILS -->
+<section class="sec">
+  <h2 class="sec-title">የሰርጉ ዝግጅት</h2>
+  <div class="grid">
+    <div class="card" style="text-align:center">
+      <p style="color:var(--muted);margin:0 0 8px">ቀን</p>
+      <h3 style="margin:0;color:var(--gold2)">28 ግንቦት 2029</h3>
+      <p style="color:var(--muted);margin:4px 0 0">ሰኞ · 10:00 AM</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <p style="color:var(--muted);margin:0 0 8px">ቦታ</p>
+      <h3 style="margin:0;color:var(--gold2)">ሀዋሳ አፖስቶሊክ ቤተ ክርስቲያን</h3>
+      <p style="color:var(--muted);margin:4px 0 0">ሀዋሳ፣ ኢትዮጵያ</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="sec">
+  <h2 class="sec-title">የፎቶ ማህደር</h2>
+  <div class="gallery" id="gallery">
+    <p style="color:var(--muted);text-align:center;grid-column:1/-1">ፎቶዎች በቅርቡ ይጨመራሉ</p>
+  </div>
+</section>
+
+<!-- WISHES -->
+<section class="sec">
+  <h2 class="sec-title">የእንግዶች መጽሐፍ</h2>
+  <div class="card">
+    <form id="wishForm">
+      <input type="text" id="wName" placeholder="ስምዎ *" required>
+      <textarea id="wMessage" placeholder="ምኞትዎ..." rows="3" required></textarea>
+      <button type="submit" class="btn">ምኞት ላክ</button>
+    </form>
+    <div class="status" id="wStatus"></div>
+  </div>
+  <div id="wishList" style="margin-top:20px"></div>
+</section>
+
+<!-- RSVP -->
+<section class="sec">
+  <h2 class="sec-title">ምላሽ ይስጡን</h2>
+  <div class="card">
+    <form id="rsvpForm">
+      <input type="text" id="rName" placeholder="ሙሉ ስምዎ *" required>
+      <select id="rAttend" required>
+        <option value="">ይገኛሉ?</option>
+        <option value="yes">አዎ፣ እገኛለሁ</option>
+        <option value="no">አልገኝም</option>
+      </select>
+      <input type="number" id="rGuests" value="1" min="1" max="10" placeholder="የእንግዶች ብዛት">
+      <button type="submit" class="btn">ምላሽ ላክ</button>
+    </form>
+    <div class="status" id="rStatus"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p>Edom & Yohi — 28 ግንቦት 2029 · ሀዋሳ</p>
+</footer>
+
+<script>
+// COUNTDOWN
+const TARGET = new Date("2029-05-28T10:00:00+03:00").getTime();
+setInterval(() => {
+  const s = Math.max(0, Math.floor((TARGET - Date.now()) / 1000));
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('cd-d').textContent = pad(Math.floor(s / 86400));
+  document.getElementById('cd-h').textContent = pad(Math.floor((s % 86400) / 3600));
+  document.getElementById('cd-m').textContent = pad(Math.floor((s % 3600) / 60));
+  document.getElementById('cd-s').textContent = pad(s % 60);
+}, 1000);
+
+// LOAD DATA
+async function loadData() {
+  try {
+    const w = await fetch('/api/wishes').then(r => r.json());
+    const wList = document.getElementById('wishList');
+    if(w.length > 0) {
+      wList.innerHTML = w.map(x => `<div class="wish-item"><div class="wish-name">${x.name}</div><div class="wish-msg">${x.message || ''}</div></div>`).join('');
+    }
+    
+    const m = await fetch('/api/media').then(r => r.json());
+    const g = document.getElementById('gallery');
+    if(m.length > 0) {
+      g.innerHTML = m.filter(x => x.type === 'image').map(x => `<img src="${x.url}" alt="Wedding">`).join('');
+    }
+  } catch(e) { console.error(e); }
+}
+loadData();
+
+// FORMS
+document.getElementById('wishForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('wName').value;
+  const message = document.getElementById('wMessage').value;
+  const st = document.getElementById('wStatus');
+  st.textContent = 'በመላክ ላይ...';
+  try {
+    const res = await fetch('/api/wishes', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name, message, language: 'am' })
+    });
+    if(!res.ok) throw new Error();
+    st.textContent = 'እናመሰግናለን! ምኞትዎ ተቀብለናል።';
+    e.target.reset();
+  } catch { st.textContent = 'ስህተት ተፈጥሯል።'; }
+};
+
+document.getElementById('rsvpForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('rName').value;
+  const attending = document.getElementById('rAttend').value === 'yes';
+  const guests = parseInt(document.getElementById('rGuests').value);
+  const st = document.getElementById('rStatus');
+  st.textContent = 'በመላክ ላይ...';
+  try {
+    const res = await fetch('/api/rsvp', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name, attending, guests })
+    });
+    if(!res.ok) throw new Error();
+    st.textContent = 'እናመሰግናለን! ምላሽዎ ደርሶናል።';
+    e.target.reset();
+  } catch { st.textContent = 'ስህተት ተፈጥሯል።'; }
+};
+</script>
+</body>
+</html>
