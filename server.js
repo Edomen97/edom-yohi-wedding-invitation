@@ -1,6 +1,7 @@
 /* ============================================================================
-EDOM & YOHI — server.js (v5 — explicit homepage/admin routes + public dir checks)
-============================================================================ */
+   EDOM & YOHI — server.js (v5)
+   Changes in v5: CSP allows the QR library, signatures accept JSON data URLs.
+   ============================================================================ */
 
 import "dotenv/config";
 import express from "express";
@@ -8,7 +9,6 @@ import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
-import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import helmet from "helmet";
@@ -21,13 +21,12 @@ import { Resend } from "resend";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
-const INDEX_FILE = path.join(PUBLIC_DIR, "index.html");
-const ADMIN_FILE = path.join(PUBLIC_DIR, "admin.html");
 const PORT = process.env.PORT || 3000;
 const ADMIN_COOKIE = "ey_admin";
 const WISH_STATUSES = ["pending", "approved", "rejected", "hidden"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const PNG_DATA_URL_RE = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/;
 
 for (const name of ["DATABASE_URL", "JWT_SECRET"]) {
   if (!process.env[name]) {
@@ -38,20 +37,6 @@ for (const name of ["DATABASE_URL", "JWT_SECRET"]) {
 if (!process.env.ADMIN_PASSWORD_HASH) {
   console.warn("WARNING: ADMIN_PASSWORD_HASH not set — admin login will fail.");
 }
-
-/* ---------- STARTUP: verify static files exist (logs only, never exposes paths to clients) ---------- */
-function logStaticFiles() {
-  console.log(`Static directory: ${PUBLIC_DIR}`);
-  if (!fs.existsSync(PUBLIC_DIR)) {
-    console.error("ERROR: public/ directory does not exist. Homepage will return 404.");
-    return;
-  }
-  const entries = fs.readdirSync(PUBLIC_DIR);
-  console.log(`public/ contains: ${entries.join(", ") || "(empty)"}`);
-  if (!fs.existsSync(INDEX_FILE)) console.error("ERROR: public/index.html is missing. Homepage will return 404.");
-  if (!fs.existsSync(ADMIN_FILE)) console.warn("WARNING: public/admin.html is missing. /admin will return 404.");
-}
-logStaticFiles();
 
 const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY || "";
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY || "";
@@ -174,11 +159,10 @@ function sendCsv(res, filename, headers, rows) {
 }
 
 /* ============================================================================
-SCHEMA — split into individual statements so each runs independently
-Order matters: CREATE TABLE → ALTER TABLE → INSERT → CREATE INDEX
-============================================================================ */
+   SCHEMA — split into individual statements so each runs independently
+   Order matters: CREATE TABLE → ALTER TABLE → INSERT → CREATE INDEX
+   ============================================================================ */
 const SCHEMA_STATEMENTS = [
-  // 1. Tables (safe for fresh DBs)
   { name: "create media_categories", sql: `
     CREATE TABLE IF NOT EXISTS media_categories (
       slug VARCHAR(40) PRIMARY KEY,
@@ -186,7 +170,8 @@ const SCHEMA_STATEMENTS = [
       name_am VARCHAR(80) NOT NULL,
       sort_order INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMPTZ DEFAULT NOW()
-    );` },
+    );
+  ` },
   { name: "create media", sql: `
     CREATE TABLE IF NOT EXISTS media (
       id SERIAL PRIMARY KEY,
@@ -196,7 +181,8 @@ const SCHEMA_STATEMENTS = [
       caption TEXT,
       is_featured BOOLEAN DEFAULT FALSE,
       created_at TIMESTAMPTZ DEFAULT NOW()
-    );` },
+    );
+  ` },
   { name: "create rsvps", sql: `
     CREATE TABLE IF NOT EXISTS rsvps (
       id SERIAL PRIMARY KEY,
@@ -207,7 +193,8 @@ const SCHEMA_STATEMENTS = [
       guests INTEGER DEFAULT 1,
       message TEXT,
       created_at TIMESTAMPTZ DEFAULT NOW()
-    );` },
+    );
+  ` },
   { name: "create guests", sql: `
     CREATE TABLE IF NOT EXISTS guests (
       id SERIAL PRIMARY KEY,
@@ -217,7 +204,8 @@ const SCHEMA_STATEMENTS = [
       invited_by VARCHAR(50) DEFAULT 'Edom & Yohi',
       notes TEXT,
       created_at TIMESTAMPTZ DEFAULT NOW()
-    );` },
+    );
+  ` },
   { name: "create guest_wishes", sql: `
     CREATE TABLE IF NOT EXISTS guest_wishes (
       id SERIAL PRIMARY KEY,
@@ -231,9 +219,9 @@ const SCHEMA_STATEMENTS = [
       ip_hash CHAR(64),
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       moderated_at TIMESTAMPTZ
-    );` },
+    );
+  ` },
 
-  // 2. Backfill columns that may be missing on existing tables
   { name: "media.add category", sql: `ALTER TABLE media ADD COLUMN IF NOT EXISTS category VARCHAR(40) NOT NULL DEFAULT 'general';` },
   { name: "media.add caption_en", sql: `ALTER TABLE media ADD COLUMN IF NOT EXISTS caption_en TEXT;` },
   { name: "media.add caption_am", sql: `ALTER TABLE media ADD COLUMN IF NOT EXISTS caption_am TEXT;` },
@@ -254,7 +242,6 @@ const SCHEMA_STATEMENTS = [
   { name: "guests.add invited_by", sql: `ALTER TABLE guests ADD COLUMN IF NOT EXISTS invited_by VARCHAR(50) DEFAULT 'Edom & Yohi';` },
   { name: "guests.add notes", sql: `ALTER TABLE guests ADD COLUMN IF NOT EXISTS notes TEXT;` },
 
-  // 3. Seed default categories (idempotent)
   { name: "seed media_categories", sql: `
     INSERT INTO media_categories (slug, name_en, name_am, sort_order) VALUES
       ('general',     'General',     'አጠቃላይ',      0),
@@ -263,9 +250,9 @@ const SCHEMA_STATEMENTS = [
       ('celebration', 'Celebration', 'በዓል',          3),
       ('family',      'Family',      'ቤተሰብ',        4),
       ('videos',      'Videos',      'ቪዲዮዎች',       5)
-    ON CONFLICT (slug) DO NOTHING;` },
+    ON CONFLICT (slug) DO NOTHING;
+  ` },
 
-  // 4. Indexes (AFTER all columns exist)
   { name: "index idx_media_featured", sql: `CREATE INDEX IF NOT EXISTS idx_media_featured ON media(is_featured, sort_order, created_at DESC);` },
   { name: "index idx_media_category", sql: `CREATE INDEX IF NOT EXISTS idx_media_category ON media(category);` },
   { name: "index idx_wishes_status", sql: `CREATE INDEX IF NOT EXISTS idx_wishes_status ON guest_wishes(status, created_at DESC);` },
@@ -274,8 +261,8 @@ const SCHEMA_STATEMENTS = [
 ];
 
 /* ============================================================================
-APP + SECURITY
-============================================================================ */
+   APP + SECURITY
+   ============================================================================ */
 const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
@@ -285,10 +272,15 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "https://challenges.cloudflare.com"],
+        scriptSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          "https://cdnjs.cloudflare.com",
+          "https://challenges.cloudflare.com",
+        ],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-        imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com"],
+        imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com", "https://api.qrserver.com"],
         mediaSrc: ["'self'", "blob:", "https://res.cloudinary.com"],
         frameSrc: ["https://challenges.cloudflare.com"],
         connectSrc: ["'self'", "https://challenges.cloudflare.com"],
@@ -302,7 +294,7 @@ app.use(
   })
 );
 
-app.use(express.json({ limit: "100kb" }));
+app.use(express.json({ limit: "400kb" }));
 app.use(cookieParser());
 
 const limit = (windowMs, max) =>
@@ -350,29 +342,8 @@ function requireAdmin(req, res, next) {
 }
 
 /* ============================================================================
-PAGES — explicit routes so "/" and "/admin" never depend on static lookup
-============================================================================ */
-function servePage(file, label) {
-  return (req, res, next) => {
-    if (!fs.existsSync(file)) {
-      console.error(`${label} requested but missing at ${file}`);
-      return res.status(404).type("text/plain").send(`${label} not found on server. Check that the file is committed under public/.`);
-    }
-    res.sendFile(file, (err) => {
-      if (err) {
-        console.error(`Failed to send ${label}:`, err.message);
-        if (!res.headersSent) next(err);
-      }
-    });
-  };
-}
-
-app.get("/", servePage(INDEX_FILE, "index.html"));
-app.get("/admin", servePage(ADMIN_FILE, "admin.html"));
-
-/* ============================================================================
-PUBLIC API
-============================================================================ */
+   PUBLIC API
+   ============================================================================ */
 app.get("/api/health", (_req, res) => res.json({ ok: true, ts: Date.now() }));
 app.get("/api/ready", (_req, res) => res.json({ ok: true, ready: true, ts: Date.now() }));
 
@@ -395,10 +366,11 @@ app.get("/api/qr.png", wrap(async (req, res) => {
 }));
 
 app.get("/api/media", wrap(async (_req, res) => {
-  const { rows } = await query(`
-    SELECT id, type, url, category, caption, caption_en, caption_am, is_featured, sort_order, created_at
-    FROM media
-    ORDER BY is_featured DESC, sort_order ASC, created_at DESC`);
+  const { rows } = await query(
+    `SELECT id, type, url, category, caption, caption_en, caption_am, is_featured, sort_order, created_at
+       FROM media
+      ORDER BY is_featured DESC, sort_order ASC, created_at DESC`
+  );
   res.json(rows);
 }));
 
@@ -408,10 +380,11 @@ app.get("/api/categories", wrap(async (_req, res) => {
 }));
 
 app.get("/api/wishes", wrap(async (_req, res) => {
-  const { rows } = await query(`
-    SELECT id, name, language, message, signature_url, created_at
-    FROM guest_wishes WHERE status = 'approved'
-    ORDER BY created_at DESC LIMIT 300`);
+  const { rows } = await query(
+    `SELECT id, name, language, message, signature_url, created_at
+       FROM guest_wishes WHERE status = 'approved'
+      ORDER BY created_at DESC LIMIT 300`
+  );
   res.json(rows);
 }));
 
@@ -422,21 +395,28 @@ app.post("/api/wishes", wishLimiter, signatureUpload.single("signature"), wrap(a
   const name = clean(body.name, 80);
   const language = body.language === "am" ? "am" : "en";
   const message = clean(body.message, 500);
-  const file = req.file;
+
+  // The signature can arrive as a multipart file OR as a PNG data URL inside JSON.
+  let sigBuf = req.file ? req.file.buffer : null;
+  if (!sigBuf && typeof body.signature === "string" && body.signature) {
+    const m = PNG_DATA_URL_RE.exec(body.signature);
+    if (!m) return fail(res, 400, "signature_invalid");
+    sigBuf = Buffer.from(m[1], "base64");
+  }
 
   if (name.length < 2) return fail(res, 400, "name_required");
-  if (!message && !file) return fail(res, 400, "wish_or_signature_required");
-  if (file && (file.size > 1024 * 1024 || !isPng(file.buffer))) return fail(res, 400, "signature_invalid");
+  if (!message && !sigBuf) return fail(res, 400, "wish_or_signature_required");
+  if (sigBuf && (sigBuf.length > 1024 * 1024 || !isPng(sigBuf))) return fail(res, 400, "signature_invalid");
   if (!(await verifyTurnstile(body["cf-turnstile-response"], clientIp(req)))) return fail(res, 403, "turnstile_failed");
 
-  const sigHash = file ? sha256(file.buffer) : "";
+  const sigHash = sigBuf ? sha256(sigBuf) : "";
   const contentHash = sha256([name.toLowerCase(), language, message.toLowerCase(), sigHash].join("|"));
   const dup = await query("SELECT 1 FROM guest_wishes WHERE content_hash = $1", [contentHash]);
   if (dup.rowCount) return fail(res, 409, "duplicate");
 
   let sig = null;
-  if (file) {
-    sig = await uploadBuffer(file.buffer, {
+  if (sigBuf) {
+    sig = await uploadBuffer(sigBuf, {
       folder: "edom-yohi-wedding/signatures",
       resource_type: "image",
       format: "png",
@@ -444,9 +424,9 @@ app.post("/api/wishes", wishLimiter, signatureUpload.single("signature"), wrap(a
   }
 
   try {
-    await query(`
-      INSERT INTO guest_wishes (name, language, message, signature_url, signature_public_id, content_hash, ip_hash)
-      VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    await query(
+      `INSERT INTO guest_wishes (name, language, message, signature_url, signature_public_id, content_hash, ip_hash)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [name, language, message || null, sig ? sig.secure_url : null, sig ? sig.public_id : null, contentHash, ipHash(req)]
     );
   } catch (err) {
@@ -473,9 +453,9 @@ app.post("/api/rsvp", rsvpLimiter, wrap(async (req, res) => {
   if (attending === null) return fail(res, 400, "attend_required");
   if (!(await verifyTurnstile(body["cf-turnstile-response"], clientIp(req)))) return fail(res, 403, "turnstile_failed");
 
-  const { rows: [row] } = await query(`
-    INSERT INTO rsvps (name, email, phone, attending, guests, message)
-    VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, created_at`,
+  const { rows: [row] } = await query(
+    `INSERT INTO rsvps (name, email, phone, attending, guests, message)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, created_at`,
     [name, email || null, phone || null, attending, guests, message || null]
   );
 
@@ -507,8 +487,8 @@ async function notifyRsvp({ name, email, phone, attending, guests, message, crea
 }
 
 /* ============================================================================
-ADMIN API
-============================================================================ */
+   ADMIN API
+   ============================================================================ */
 app.post("/api/admin/login", loginLimiter, wrap(async (req, res) => {
   const password = String(req.body?.password ?? "");
   if (!password) return fail(res, 400, "password_required");
@@ -535,14 +515,14 @@ app.get("/api/admin/me", requireAdmin, (_req, res) => res.json({ ok: true }));
 app.get("/api/admin/stats", requireAdmin, wrap(async (_req, res) => {
   const { rows: [s] } = await query(`
     SELECT
-    (SELECT COUNT(*) FROM rsvps) AS rsvps_total,
-    (SELECT COALESCE(SUM(guests), 0) FROM rsvps WHERE attending) AS confirmed_guests,
-    (SELECT COUNT(*) FROM rsvps WHERE NOT attending) AS declined,
-    (SELECT COUNT(*) FROM guest_wishes) AS wishes_total,
-    (SELECT COUNT(*) FROM guest_wishes WHERE status = 'pending') AS wishes_pending,
-    (SELECT COUNT(*) FROM guest_wishes WHERE signature_url IS NOT NULL) AS signatures_total,
-    (SELECT COUNT(*) FROM media WHERE type = 'image') AS photos,
-    (SELECT COUNT(*) FROM media WHERE type = 'video') AS videos`);
+      (SELECT COUNT(*) FROM rsvps) AS rsvps_total,
+      (SELECT COALESCE(SUM(guests), 0) FROM rsvps WHERE attending) AS confirmed_guests,
+      (SELECT COUNT(*) FROM rsvps WHERE NOT attending) AS declined,
+      (SELECT COUNT(*) FROM guest_wishes) AS wishes_total,
+      (SELECT COUNT(*) FROM guest_wishes WHERE status = 'pending') AS wishes_pending,
+      (SELECT COUNT(*) FROM guest_wishes WHERE signature_url IS NOT NULL) AS signatures_total,
+      (SELECT COUNT(*) FROM media WHERE type = 'image') AS photos,
+      (SELECT COUNT(*) FROM media WHERE type = 'video') AS videos`);
   const out = Object.fromEntries(Object.entries(s).map(([k, v]) => [k, Number(v)]));
   out.visitors = null;
   res.json(out);
@@ -556,9 +536,9 @@ app.get("/api/admin/rsvps", requireAdmin, wrap(async (req, res) => {
     params.push(`%${escLike(q)}%`);
     where = "WHERE name ILIKE $1 OR email ILIKE $1 OR phone ILIKE $1";
   }
-  const { rows } = await query(`
-    SELECT id, name, email, phone, attending, guests, message, created_at
-    FROM rsvps ${where} ORDER BY created_at DESC`,
+  const { rows } = await query(
+    `SELECT id, name, email, phone, attending, guests, message, created_at
+       FROM rsvps ${where} ORDER BY created_at DESC`,
     params
   );
   res.json(rows);
@@ -593,9 +573,9 @@ function wishFilters(req) {
 
 app.get("/api/admin/wishes", requireAdmin, wrap(async (req, res) => {
   const f = wishFilters(req);
-  const { rows } = await query(`
-    SELECT id, name, language, message, signature_url, status, created_at, moderated_at
-    FROM guest_wishes ${f.sql} ORDER BY created_at DESC LIMIT 500`,
+  const { rows } = await query(
+    `SELECT id, name, language, message, signature_url, status, created_at, moderated_at
+       FROM guest_wishes ${f.sql} ORDER BY created_at DESC LIMIT 500`,
     f.params
   );
   res.json(rows);
@@ -603,9 +583,9 @@ app.get("/api/admin/wishes", requireAdmin, wrap(async (req, res) => {
 
 app.get("/api/admin/wishes.csv", requireAdmin, wrap(async (req, res) => {
   const f = wishFilters(req);
-  const { rows } = await query(`
-    SELECT id, name, language, status, message, signature_url, created_at, moderated_at
-    FROM guest_wishes ${f.sql} ORDER BY created_at DESC`,
+  const { rows } = await query(
+    `SELECT id, name, language, status, message, signature_url, created_at, moderated_at
+       FROM guest_wishes ${f.sql} ORDER BY created_at DESC`,
     f.params
   );
   sendCsv(res, "guestbook.csv",
@@ -651,10 +631,10 @@ app.post("/api/admin/media", requireAdmin, mediaUpload.single("file"), wrap(asyn
   const captionAm = clean(req.body?.caption_am, 200) || null;
 
   const result = await uploadBuffer(file.buffer, { folder: "edom-yohi-wedding/gallery", resource_type: type });
-  const { rows: [row] } = await query(`
-    INSERT INTO media (type, url, public_id, category, caption, caption_en, caption_am)
-    VALUES ($1, $2, $3, $4, $5, $5, $6)
-    RETURNING id, type, url, category, caption_en, caption_am, is_featured, sort_order, created_at`,
+  const { rows: [row] } = await query(
+    `INSERT INTO media (type, url, public_id, category, caption, caption_en, caption_am)
+     VALUES ($1, $2, $3, $4, $5, $5, $6)
+     RETURNING id, type, url, category, caption_en, caption_am, is_featured, sort_order`,
     [type, result.secure_url, result.public_id, category, captionEn, captionAm]
   );
   res.status(201).json(row);
@@ -726,10 +706,10 @@ app.post("/api/admin/categories", requireAdmin, wrap(async (req, res) => {
   const nameEn = clean(req.body?.name_en, 80);
   const nameAm = clean(req.body?.name_am, 80) || nameEn;
   if (!/^[a-z0-9-]{2,40}$/.test(slug) || nameEn.length < 2) return fail(res, 400, "invalid_category");
-  const { rowCount } = await query(`
-    INSERT INTO media_categories (slug, name_en, name_am, sort_order)
-    VALUES ($1, $2, $3, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM media_categories))
-    ON CONFLICT (slug) DO NOTHING`,
+  const { rowCount } = await query(
+    `INSERT INTO media_categories (slug, name_en, name_am, sort_order)
+     VALUES ($1, $2, $3, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM media_categories))
+     ON CONFLICT (slug) DO NOTHING`,
     [slug, nameEn, nameAm]
   );
   if (!rowCount) return fail(res, 409, "duplicate");
@@ -761,9 +741,10 @@ app.delete("/api/admin/guests/:id", requireAdmin, wrap(async (req, res) => {
 }));
 
 /* ============================================================================
-STATIC ASSETS, FALLBACKS, ERRORS
-============================================================================ */
+   STATIC PAGES, FALLBACKS, ERRORS
+   ============================================================================ */
 app.use(express.static(PUBLIC_DIR, { index: "index.html" }));
+app.get("/admin", (_req, res) => res.sendFile(path.join(PUBLIC_DIR, "admin.html")));
 app.use("/api", (_req, res) => fail(res, 404, "not_found"));
 
 app.use((err, _req, res, _next) => {
@@ -776,11 +757,11 @@ app.use((err, _req, res, _next) => {
   return fail(res, 500, "server_error");
 });
 
-app.use((_req, res) => res.status(404).type("text/plain").send("Not found"));
+app.use((_req, res) => res.status(404).send("Not found"));
 
 /* ============================================================================
-MIGRATION — runs each statement separately, logs which one fails
-============================================================================ */
+   MIGRATION — runs each statement in one transaction, retries on failure
+   ============================================================================ */
 async function migrate(maxAttempts = 10) {
   let lastErr = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -820,7 +801,7 @@ async function migrate(maxAttempts = 10) {
 console.log("⏳ Running database migration...");
 migrate()
   .then(() => {
-    const server = app.listen(PORT, "0.0.0.0", () => {
+    const server = app.listen(PORT, () => {
       console.log(`🚀 EDOM & YOHI running on port ${PORT}`);
       console.log(`   Cloudinary: ${cloudinaryReady ? "enabled" : "disabled"}`);
       console.log(`   Resend:     ${resend ? "enabled" : "disabled"}`);
