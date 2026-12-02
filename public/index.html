@@ -227,5 +227,89 @@
   try { saved = localStorage.getItem("invite-lang") || "am"; } catch (e) {}
   setLang(saved);
 </script>
-</body>
+</body><script>
+  // The QR code points to this page.
+  const INVITE_URL = window.location.href.split('#')[0];
+  // Backup QR service, used only if the local QR library fails to load.
+  const QR_API = "https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data=";
+  let qrDataUrl = "";
+
+  function setQrImage(img, src) {
+    img.src = src;
+    qrDataUrl = src;
+    const qrPrint = document.getElementById("qrPrint");
+    if (qrPrint) qrPrint.src = src;
+  }
+
+  function buildQr() {
+    const box = document.getElementById("qrBox");
+    box.innerHTML = "";
+    const img = document.createElement("img");
+    img.alt = "QR code to this invitation";
+    box.appendChild(img);
+
+    let ok = false;
+    if (typeof qrcode === "function") {
+      try {
+        const qr = qrcode(0, "M");
+        qr.addData(INVITE_URL);
+        qr.make();
+        setQrImage(img, qr.createDataURL(8, 4));
+        ok = true;
+      } catch (e) {}
+    }
+    if (!ok) setQrImage(img, QR_API + encodeURIComponent(INVITE_URL));
+
+    img.onerror = () => {
+      box.innerHTML = `<p class="qr-note"><a href="${INVITE_URL}" style="color:#FFD600">${INVITE_URL}</a></p>`;
+    };
+  }
+
+  function setLang(lang) {
+    document.documentElement.lang = lang === "am" ? "am" : "en";
+    document.querySelectorAll("[data-en]").forEach(el => {
+      el.textContent = el.dataset[lang] ?? el.dataset.en;
+    });
+    document.getElementById("btn-en").setAttribute("aria-pressed", String(lang === "en"));
+    document.getElementById("btn-am").setAttribute("aria-pressed", String(lang === "am"));
+    try { localStorage.setItem("invite-lang", lang); } catch (e) {}
+  }
+  document.getElementById("btn-en").addEventListener("click", () => setLang("en"));
+  document.getElementById("btn-am").addEventListener("click", () => setLang("am"));
+
+  document.getElementById("photoInput").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const photo = document.getElementById("photo");
+      photo.style.backgroundImage = `url("${reader.result}")`;
+      photo.classList.add("has-image");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("downloadQr").addEventListener("click", () => {
+    if (!qrDataUrl) return;
+    if (qrDataUrl.startsWith("data:")) {
+      const a = document.createElement("a");
+      a.href = qrDataUrl;
+      a.download = "edom-yohi-wedding-qr.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } else {
+      // Backup service: open the image so it can be saved from the browser.
+      window.open(qrDataUrl, "_blank", "noopener");
+    }
+  });
+
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  buildQr();
+  let saved = "am";
+  try { saved = localStorage.getItem("invite-lang") || "am"; } catch (e) {}
+  setLang(saved);
+</script>
+
 </html>
