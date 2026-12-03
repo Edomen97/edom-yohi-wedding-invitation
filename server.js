@@ -1,6 +1,7 @@
 /* ============================================================================
-   EDOM & YOHI — server.js (v5)
-   Changes in v5: CSP allows the QR library, signatures accept JSON data URLs.
+   EDOM & YOHI — server.js (v6)
+   Change in v6: admin login accepts ADMIN_PASSWORD (plain text, set in Render
+   Environment) OR ADMIN_PASSWORD_HASH (bcrypt). ADMIN_PASSWORD is checked first.
    ============================================================================ */
 
 import "dotenv/config";
@@ -34,8 +35,8 @@ for (const name of ["DATABASE_URL", "JWT_SECRET"]) {
     process.exit(1);
   }
 }
-if (!process.env.ADMIN_PASSWORD_HASH) {
-  console.warn("WARNING: ADMIN_PASSWORD_HASH not set — admin login will fail.");
+if (!process.env.ADMIN_PASSWORD && !process.env.ADMIN_PASSWORD_HASH) {
+  console.warn("WARNING: neither ADMIN_PASSWORD nor ADMIN_PASSWORD_HASH is set — admin login will fail.");
 }
 
 const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY || "";
@@ -88,6 +89,19 @@ function httpError(status, code) {
 function parseAttending(v) {
   if (v === true || v === "yes" || v === "true") return true;
   if (v === false || v === "no" || v === "false") return false;
+  return null;
+}
+
+// Constant-time comparison of two strings (prevents timing attacks).
+function safeEqual(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+async function checkAdminPassword(password) {
+  if (process.env.ADMIN_PASSWORD) return safeEqual(password, process.env.ADMIN_PASSWORD);
+  if (process.env.ADMIN_PASSWORD_HASH) return bcrypt.compare(password, process.env.ADMIN_PASSWORD_HASH);
   return null;
 }
 
@@ -160,7 +174,6 @@ function sendCsv(res, filename, headers, rows) {
 
 /* ============================================================================
    SCHEMA — split into individual statements so each runs independently
-   Order matters: CREATE TABLE → ALTER TABLE → INSERT → CREATE INDEX
    ============================================================================ */
 const SCHEMA_STATEMENTS = [
   { name: "create media_categories", sql: `
@@ -492,8 +505,8 @@ async function notifyRsvp({ name, email, phone, attending, guests, message, crea
 app.post("/api/admin/login", loginLimiter, wrap(async (req, res) => {
   const password = String(req.body?.password ?? "");
   if (!password) return fail(res, 400, "password_required");
-  if (!process.env.ADMIN_PASSWORD_HASH) return fail(res, 500, "admin_not_configured");
-  const ok = await bcrypt.compare(password, process.env.ADMIN_PASSWORD_HASH);
+  const ok = await checkAdminPassword(password);
+  if (ok === null) return fail(res, 500, "admin_not_configured");
   if (!ok) return fail(res, 401, "incorrect_password");
   res.cookie(ADMIN_COOKIE, signAdminToken(), {
     httpOnly: true,
