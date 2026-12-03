@@ -1,531 +1,869 @@
-/* EDOM & YOHI — public site: bilingual (English / Amharic) */
-(() => {
+/* ============================================================
+   EDOM & YOHI — Wedding Invitation
+   app.js
+   Bilingual • Countdown • Gallery • Guest Wishes • RSVP
+   Digital Signature • QR Code • Mobile Navigation
+   ============================================================ */
+
 "use strict";
 
-/* Countdown target. */
-const TARGET = new Date("2029-05-28T10:00:00+03:00").getTime();
-const LANG_KEY = "ey_lang";
-const $ = (s) => document.querySelector(s);
+/* ---------------- CONFIGURATION ---------------- */
 
-/* [English, Amharic] */
-const T = {
-doc_title: ["EDOM & Yohi — Wedding Invitation", "ኤዶም እና ዮሂ — የሰርግ ግብዣ"],
-nav_story: ["Our Story", "ታሪካችን"],
-nav_details: ["Details", "ዝርዝሮች"],
-nav_gallery: ["Gallery", "ጋለሪ"],
-nav_guestbook: ["Guestbook", "የእንግዶች መጽሐፍ"],
-nav_rsvp: ["RSVP", "ምላሽ"],
-nav_qr: ["QR Code", "QR ኮድ"],
-kicker_wedding: ["The Wedding Celebration Of", "የሰርግ በዓል"],
-tagline: ["Two Hearts. One Promise. One Beautiful Forever.", "ሁለት ልቦች። አንድ ቃል ኪዳን። አንድ ውብ ዘላለም።"],
-cd_days: ["Days", "ቀናት"],
-cd_hours: ["Hours", "ሰዓታት"],
-cd_minutes: ["Minutes", "ደቂቃዎች"],
-cd_seconds: ["Seconds", "ሰከንዶች"],
-cta_rsvp: ["RSVP Now", "አሁኑኑ ምላሽ ይስጡ"],
-story_kicker: ["From Edom to Yohi", "ከኤዶም ለዮሂ"],
-story_title: ["Our Love Story", "የፍቅራችን ታሪክ"],
-letter_1: [
-"Yohi, you are not just someone I chose to walk beside. You are the woman who makes my future feel beautiful and my heart feel at home. Your smile is a blessing in my life, your presence is my happiness, and your place in my heart is one that nobody else could ever take.",
-"ዮሂ፣ አብሬ ለመራመድ የመረጥኩት ሰው ብቻ አይደለሽም። የወደፊቴን ውብ የምታደርጊ፣ ልቤንም ቤት የምታደርጊ ሴት ነሽ። ፈገግታሽ በሕይወቴ በረከት ነው፤ መገኘትሽ ደስታዬ ነው፤ በልቤ ያለሽ ቦታ ማንም ሊወስደው የማይችል ነው።",
-],
-letter_2: [
-"I do not promise a perfect life, but I promise to stand beside you, respect you, protect our dreams, pray with you, and choose you through every season of life.",
-"ፍጹም ሕይወት እንደምሰጥሽ ቃል አልገባም፤ ነገር ግን ከጎንሽ እንደምቆም፣ እንደማከብርሽ፣ ህልማችንን እንደምጠብቅ፣ ከአንቺ ጋር እንደምጸልይ፣ እና በሕይወት ወቅቶች ሁሉ እንደምመርጥሽ ቃል እገባለሁ።",
-],
-letter_3: [
-"You are my Yohi, my special person, my future wife, and the woman with whom I want to build a beautiful family.",
-"አንቺ የኔ ዮሂ፣ ልዩ ሰዬ፣ የወደፊት ሚስቴ ነሽ፤ ውብ ቤተሰብ ልመሠርትብሽ የምፈልገው ሴት ነሽ።",
-],
-letter_sig: ["— Edom", "— ኤዶም"],
-verse_kicker: ["The Word That Guides Us", "የምንመራበት ቃል"],
-verse_title: ["Our Bible Verse", "የመጽሐፍ ቅዱስ ጥቅስ"],
-verse_1_ref: ["1 Corinthians 13:4–7", "1 ቆሮንቶስ 13:4–7"],
-verse_2_ref: ["Ecclesiastes 4:9", "መክብብ 4:9"],
-details_kicker: ["The Celebration", "የሰርጉ ዝግጅት"],
-details_title: ["When & Where", "መቼ እና የት"],
-label_date: ["Date", "ቀን"],
-date_value: ["28 Ginbot 2029", "28 ግንቦት 2029"],
-date_sub: ["Monday · 10:00 AM", "ሰኞ · 10:00 AM"],
-label_venue: ["Venue", "ቦታ"],
-venue_value: ["Hawassa Apostolic Church", "ሀዋሳ አፖስቶሊክ ቤተ ክርስቲያን"],
-venue_sub: ["Hawassa, Ethiopia", "ሀዋሳ፣ ኢትዮጵያ"],
-open_maps: ["Open in Maps →", "በካርታ ክፈት →"],
-gallery_kicker: ["Our Moments", "ትዝታዎቻችን"],
-gallery_title: ["Photo & Video Gallery", "የፎቶ እና ቪዲዮ ጋለሪ"],
-filter_all: ["All", "ሁሉም"],
-gallery_empty: ["Photos coming soon", "ፎቶዎች በቅርቡ ይጨመራሉ"],
-gb_kicker: ["Leave a Blessing", "ቡራኬ ይስጡ"],
-gb_title: ["Guestbook", "የእንግዶች መጽሐፍ"],
-gb_sub: ["Your wishes appear here once the couple has approved them.", "ምኞትዎ ጥንዶቹ ካጸደቁት በኋላ እዚህ ይታያል።"],
-gb_name: ["Your name *", "ስምዎ *"],
-gb_lang: ["Message language", "የመልዕክት ቋንቋ"],
-gb_message: ["Your wishes", "ምኞትዎ"],
-gb_sig_label: ["Digital signature (optional)", "ዲጂታል ፊርማ (ከተፈለገ)"],
-gb_sig_hint: ["Sign with your finger or mouse", "በጣትዎ ወይም በመዳፊት ይፈርሙ"],
-gb_clear: ["Clear", "አጽዳ"],
-gb_submit: ["Send wishes", "ምኞት ላክ"],
-gb_empty: ["No approved wishes yet.", "እስካሁን የጸደቁ ምኞቶች የሉም።"],
-gb_pending_ok: ["Thank you! Your wish is waiting for approval.", "እናመሰግናለን! ምኞትዎ ከመጽደቁ በፊት ይጠብቃል።"],
-rsvp_kicker: ["Be Our Guest", "እንግዳችን ይሁኑ"],
-rsvp_title: ["RSVP", "ምላሽ"],
-rsvp_sub: ["Please let us know if you can join us", "ለመገኘት መቻልዎን ያሳውቁን"],
-rsvp_name: ["Full name *", "ሙሉ ስም *"],
-rsvp_email: ["Email", "ኢሜይል"],
-rsvp_phone: ["Phone", "ስልክ"],
-rsvp_attend: ["Will you attend? *", "ይገኛሉ? *"],
-rsvp_select: ["Select…", "ይምረጡ…"],
-rsvp_yes: ["Yes, I will attend", "አዎ፣ እገኛለሁ"],
-rsvp_no: ["No, I cannot attend", "አልገኝም"],
-rsvp_guests: ["Number of guests (including you)", "የእንግዶች ብዛት (እርስዎን ጨምሮ)"],
-rsvp_msg: ["Message (optional)", "መልዕክት (ከተፈለገ)"],
-rsvp_send: ["Send RSVP", "ምላሽ ላክ"],
-rsvp_ok: ["Thank you! Your RSVP has been received.", "እናመሰግናለን! ምላሽዎ ተቀባይነት አግኝቷል።"],
-sending: ["Sending…", "በመላክ ላይ…"],
-qr_kicker: ["Share the Invitation", "ግብዣውን ያጋሩ"],
-qr_title: ["Scan to Open", "ለመክፈት ይቃኙ"],
-qr_png: ["Download PNG", "PNG አውርድ"],
-qr_svg: ["Download SVG", "SVG አውርድ"],
-qr_print: ["Print", "ለማተም"],
-footer_love: ["With love", "በፍቅር"],
-footer_place: ["Hawassa", "ሀዋሳ"],
-err_name_required: ["Please enter your name.", "እባክዎ ስምዎን ያስገቡ።"],
-err_wish_or_signature_required: ["Please write a message or add your signature.", "እባክዎ መልዕክት ይጻፉ ወይም ፊርማ ያስቀምጡ።"],
-err_attend_required: ["Please select whether you will attend.", "እባክዎ ይገኙ እንደሆነ ይምረጡ።"],
-err_email_invalid: ["Please enter a valid email address.", "እባክዎ ትክክለኛ ኢሜይል ያስገቡ።"],
-err_signature_invalid: ["The signature could not be saved. Please draw it again.", "ፊርማው ሊቀመጥ አልቻለም። እባክዎ እንደገና ይሳሉ።"],
-err_turnstile_failed: ["Please complete the security check and try again.", "እባክዎ የደህንነት ማረጋገጫውን ጨርሰው እንደገና ይሞክሩ።"],
-err_rate_limited: ["Too many attempts. Please wait a few minutes.", "ብዙ ሙከራዎች ተደርገዋል። ጥቂት ደቂቃዎች ይጠብቁ።"],
-err_duplicate: ["This message was already received.", "ይህ መልዕክት ቀድሞ ደርሷል።"],
-err_file_too_large: ["The signature file is too large.", "የፊርማው ፋይል በጣም ትልቅ ነው።"],
-err_storage_unavailable: ["Storage is temporarily unavailable. Please try again later.", "ማከማቻው ለጊዜው አይሰራም። ቆይተው እንደገና ይሞክሩ።"],
-err_server_error: ["Something went wrong. Please try again.", "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።"],
+const CONFIG = {
+  weddingDate: "2027-01-01T10:00:00",
+  api: {
+    media: "/api/media",
+    categories: "/api/categories",
+    wishes: "/api/wishes",
+    rsvp: "/api/rsvp",
+    qr: "/api/qr.svg"
+  },
+  refreshInterval: 60000
 };
 
-let lang = initialLang();
-let siteKey = null;
-const ts = {};
-let media = [];
-let categories = [];
-let wishes = [];
-let activeCat = "all";
-let imgItems = [];
-let lbIndex = 0;
+const $ = (selector, parent = document) =>
+  parent.querySelector(selector);
 
-function initialLang() {
-const q = new URLSearchParams(location.search).get("lang");
-if (q === "am" || q === "en") return q;
-try {
-const saved = localStorage.getItem(LANG_KEY);
-if (saved === "am" || saved === "en") return saved;
-} catch {}
-return (navigator.language || "").toLowerCase().startsWith("am") ? "am" : "en";
-}
+const $$ = (selector, parent = document) =>
+  [...parent.querySelectorAll(selector)];
 
-const t = (key) => (T[key] ? T[key][lang === "am" ? 1 : 0] : key);
-const errText = (code) => (T["err_" + code] ? t("err_" + code) : t("err_server_error"));
-const fmtDate = (iso) => {
-try {
-return new Date(iso).toLocaleDateString(lang === "am" ? "am-ET" : "en-GB", { year: "numeric", month: "short", day: "numeric" });
-} catch {
-return "";
-}
-};
-const cdn = (url, tr) => (url && url.includes("/upload/") ? url.replace("/upload/", `/upload/${tr}/`) : url);
+let currentLanguage =
+  localStorage.getItem("wedding-language") || "en";
 
-/* Fetches JSON and throws on non-2xx so callers never treat an error object as data */
-async function getJson(url) {
-const res = await fetch(url);
-const data = await res.json().catch(() => ({}));
-if (!res.ok) throw new Error(data.error || "server_error");
-return data;
-}
+let galleryItems = [];
+let galleryCategories = [];
+let activeCategory = "all";
+let signatureDrawing = false;
+let signatureHasContent = false;
 
-function el(tag, attrs = {}, kids = []) {
-const n = document.createElement(tag);
-for (const [k, v] of Object.entries(attrs)) {
-if (v === undefined || v === null || v === false) continue;
-if (k === "text") n.textContent = v;
-else if (k === "class") n.className = v;
-else n.setAttribute(k, v === true ? "" : String(v));
-}
-(Array.isArray(kids) ? kids : [kids]).forEach((c) => { if (c != null) n.append(c); });
-return n;
-}
+/* ---------------- TRANSLATIONS ---------------- */
 
-function setStatus(node, type, text) {
-node.className = "status" + (type ? " " + type : "");
-node.textContent = text || "";
-}
+const translations = {
+  en: {
+    loading: "Loading...",
+    home: "Home",
+    story: "Our Story",
+    details: "Details",
+    gallery: "Gallery",
+    wishes: "Wishes",
+    rsvp: "RSVP",
+    sendWish: "SEND YOUR WISHES ↗",
+    sending: "SENDING...",
+    submitRsvp: "SUBMIT RSVP ↗",
+    submitting: "SUBMITTING...",
+    wishSuccess: "Your message has been submitted for approval.",
+    rsvpSuccess: "Thank you. Your RSVP has been received.",
+    required: "Please complete the required fields.",
+    networkError: "Connection error. Please try again.",
+    noPhotos: "No photos available yet.",
+    galleryError: "Gallery is temporarily unavailable.",
+    wishesError: "Guest wishes are temporarily unavailable.",
+    noWishes: "Be the first to leave a wish.",
+    clearSignature: "Clear Signature",
+    all: "All",
+    days: "Days",
+    hours: "Hours",
+    minutes: "Minutes",
+    seconds: "Seconds"
+  },
 
-/* ---------- Language ---------- */
-function applyLang() {
-document.documentElement.lang = lang;
-document.title = t("doc_title");
-document.body.classList.toggle("lang-am", lang === "am");
-document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = t(n.dataset.i18n); });
-$("#langToggle").textContent = lang === "am" ? "English" : "አማርኛ";
-renderAll();
-}
-
-function renderAll() {
-renderFilters();
-renderGallery();
-renderWishes();
-}
-
-/* ---------- Countdown ---------- */
-function tick() {
-const s = Math.max(0, Math.floor((TARGET - Date.now()) / 1000));
-const pad = (n) => String(n).padStart(2, "0");
-$("#cdDays").textContent = pad(Math.floor(s / 86400));
-$("#cdHours").textContent = pad(Math.floor((s % 86400) / 3600));
-$("#cdMinutes").textContent = pad(Math.floor((s % 3600) / 60));
-$("#cdSeconds").textContent = pad(s % 60);
-}
-
-/* ---------- Turnstile (optional) ---------- */
-async function initTurnstile() {
-try {
-const cfg = await getJson("/api/config");
-siteKey = cfg.turnstileSiteKey || null;
-} catch {
-siteKey = null;
-}
-if (!siteKey) {
-document.querySelectorAll(".ts-slot").forEach((n) => { n.hidden = true; });
-return;
-}
-window.eyTurnstileReady = () => {
-["wish", "rsvp"].forEach((k) => {
-const slot = $(`#${k}Turnstile`);
-if (slot && window.turnstile) ts[k] = window.turnstile.render(slot, { sitekey: siteKey });
-});
-};
-const s = document.createElement("script");
-s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=eyTurnstileReady&render=explicit";
-s.async = true;
-s.defer = true;
-document.head.append(s);
-}
-const tsToken = (k) => (siteKey && ts[k] !== undefined && window.turnstile ? window.turnstile.getResponse(ts[k]) : "") || "";
-const tsReset = (k) => { if (siteKey && ts[k] !== undefined && window.turnstile) window.turnstile.reset(ts[k]); };
-
-/* ---------- Signature pad ---------- */
-const canvas = $("#sigCanvas");
-const ctx = canvas.getContext("2d");
-let drawing = false;
-let hasInk = false;
-let lastPt = null;
-
-function sizeCanvas() {
-if (hasInk) return;
-const r = canvas.getBoundingClientRect();
-const ratio = window.devicePixelRatio || 1;
-canvas.width = Math.max(1, Math.round(r.width * ratio));
-canvas.height = Math.max(1, Math.round(r.height * ratio));
-ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-ctx.lineWidth = 2.6;
-ctx.lineCap = "round";
-ctx.lineJoin = "round";
-ctx.strokeStyle = "#D4AF37";
-ctx.fillStyle = "#D4AF37";
-}
-
-function clearSig() {
-ctx.save();
-ctx.setTransform(1, 0, 0, 1, 0, 0);
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-ctx.restore();
-hasInk = false;
-}
-
-const pos = (e) => {
-const r = canvas.getBoundingClientRect();
-return { x: e.clientX - r.left, y: e.clientY - r.top };
+  am: {
+    loading: "በመጫን ላይ...",
+    home: "መነሻ",
+    story: "የእኛ ታሪክ",
+    details: "ዝርዝር",
+    gallery: "ምስሎች",
+    wishes: "መልዕክቶች",
+    rsvp: "ምላሽ",
+    sendWish: "መልዕክትዎን ይላኩ ↗",
+    sending: "በመላክ ላይ...",
+    submitRsvp: "ምላሽዎን ይላኩ ↗",
+    submitting: "በመላክ ላይ...",
+    wishSuccess: "መልዕክትዎ ለማጣራት ተልኳል።",
+    rsvpSuccess: "እናመሰግናለን። ምላሽዎ ደርሶናል።",
+    required: "እባክዎ አስፈላጊውን መረጃ ይሙሉ።",
+    networkError: "የኢንተርኔት ችግር አጋጥሟል። እንደገና ይሞክሩ።",
+    noPhotos: "እስካሁን ፎቶዎች አልተጨመሩም።",
+    galleryError: "የፎቶ ማዕከሉ ለጊዜው አይገኝም።",
+    wishesError: "የእንግዶች መልዕክቶች ለጊዜው አይገኙም።",
+    noWishes: "የመጀመሪያው መልዕክት ይተዉ።",
+    clearSignature: "ፊርማውን አጥፋ",
+    all: "ሁሉም",
+    days: "ቀናት",
+    hours: "ሰዓታት",
+    minutes: "ደቂቃዎች",
+    seconds: "ሰከንዶች"
+  }
 };
 
-canvas.addEventListener("pointerdown", (e) => {
-e.preventDefault();
-canvas.setPointerCapture(e.pointerId);
-drawing = true;
-lastPt = pos(e);
-ctx.beginPath();
-ctx.arc(lastPt.x, lastPt.y, 1.3, 0, Math.PI * 2);
-ctx.fill();
-hasInk = true;
-});
-canvas.addEventListener("pointermove", (e) => {
-if (!drawing) return;
-e.preventDefault();
-const p = pos(e);
-ctx.beginPath();
-ctx.moveTo(lastPt.x, lastPt.y);
-ctx.lineTo(p.x, p.y);
-ctx.stroke();
-lastPt = p;
-});
-const endStroke = () => { drawing = false; };
-canvas.addEventListener("pointerup", endStroke);
-canvas.addEventListener("pointercancel", endStroke);
-window.addEventListener("resize", sizeCanvas);
+function t(key) {
+  return translations[currentLanguage]?.[key] ||
+    translations.en[key] ||
+    key;
+}
 
-const canvasBlob = () => new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+/* ---------------- LANGUAGE SWITCHER ---------------- */
 
-/* ---------- Guestbook ---------- */
+function applyLanguage(language) {
+  currentLanguage = language === "am" ? "am" : "en";
+
+  document.documentElement.lang = currentLanguage;
+
+  document.body.classList.toggle(
+    "am",
+    currentLanguage === "am"
+  );
+
+  $$("[data-en][data-am]").forEach(element => {
+    element.textContent = element.dataset[currentLanguage];
+  });
+
+  localStorage.setItem("wedding-language", currentLanguage);
+
+  const toggle = $("#langToggle");
+
+  if (toggle) {
+    toggle.textContent =
+      currentLanguage === "en" ? "EN | አማ" : "አማ | EN";
+  }
+
+  updateCountdown();
+  renderGallery(activeCategory);
+}
+
+function initializeLanguage() {
+  applyLanguage(currentLanguage);
+
+  const toggle = $("#langToggle");
+
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      applyLanguage(currentLanguage === "en" ? "am" : "en");
+    });
+  }
+}
+
+/* ---------------- MOBILE NAVIGATION ---------------- */
+
+function initializeNavigation() {
+  const menuButton = $("#menu-toggle");
+  const navigation = $("#main-nav");
+
+  if (!menuButton || !navigation) return;
+
+  menuButton.addEventListener("click", () => {
+    const isOpen = navigation.classList.toggle("open");
+
+    menuButton.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
+
+    menuButton.textContent = isOpen ? "×" : "☰";
+  });
+
+  $$("a", navigation).forEach(link => {
+    link.addEventListener("click", () => {
+      navigation.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.textContent = "☰";
+    });
+  });
+
+  document.addEventListener("click", event => {
+    if (
+      !navigation.contains(event.target) &&
+      !menuButton.contains(event.target)
+    ) {
+      navigation.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.textContent = "☰";
+    }
+  });
+}
+
+/* ---------------- COUNTDOWN ---------------- */
+
+function updateCountdown() {
+  const countdown = $("#countdown");
+  if (!countdown) return;
+
+  const dateString =
+    countdown.dataset.weddingDate || CONFIG.weddingDate;
+
+  const targetDate = new Date(dateString).getTime();
+
+  if (!Number.isFinite(targetDate)) return;
+
+  const difference = targetDate - Date.now();
+
+  const values = difference > 0
+    ? {
+        days: Math.floor(difference / 86400000),
+        hours: Math.floor((difference / 3600000) % 24),
+        minutes: Math.floor((difference / 60000) % 60),
+        seconds: Math.floor((difference / 1000) % 60)
+      }
+    : {
+        days: 0,
+        hours: 0,
+        minutes: 0,
+        seconds: 0
+      };
+
+  Object.entries(values).forEach(([key, value]) => {
+    const element = $(`#count-${key}`);
+
+    if (element) {
+      element.textContent = String(value).padStart(2, "0");
+    }
+  });
+}
+
+/* ---------------- DATE AND WEDDING DETAILS ---------------- */
+
+function initializeWeddingDetails() {
+  const countdown = $("#countdown");
+
+  if (!countdown) return;
+
+  const date = new Date(
+    countdown.dataset.weddingDate || CONFIG.weddingDate
+  );
+
+  if (Number.isNaN(date.getTime())) return;
+
+  const dateText = date.toLocaleDateString(
+    currentLanguage === "am" ? "am-ET" : "en-US",
+    {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }
+  );
+
+  const detailDate = $("#detail-date");
+
+  if (detailDate && detailDate.textContent.includes("announced")) {
+    detailDate.textContent = dateText;
+  }
+
+  const heroDate = $("#wedding-date");
+
+  if (heroDate && heroDate.textContent === "OUR SPECIAL DAY") {
+    heroDate.textContent = dateText.toUpperCase();
+  }
+}
+
+/* ---------------- API HELPER ---------------- */
+
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...(options.body instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
+      ...(options.headers || {})
+    }
+  });
+
+  let result = {};
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("Invalid server response.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      result.error ||
+      result.message ||
+      `Request failed (${response.status})`
+    );
+  }
+
+  return result;
+}
+
+/* ---------------- STATUS MESSAGES ---------------- */
+
+function showStatus(element, message, success = true) {
+  if (!element) return;
+
+  element.textContent = message;
+
+  element.style.color = success
+    ? "#d4af37"
+    : "#ff7777";
+
+  element.setAttribute("role", "status");
+}
+
+function setButtonLoading(button, loading, normalText) {
+  if (!button) return;
+
+  button.disabled = loading;
+  button.textContent = loading
+    ? t("sending")
+    : normalText;
+
+  button.style.opacity = loading ? ".65" : "1";
+}
+
+/* ---------------- DIGITAL SIGNATURE ---------------- */
+
+function initializeSignature() {
+  const canvas = $("#signature-canvas");
+  if (!canvas) return;
+
+  const context = canvas.getContext("2d");
+
+  if (!context) return;
+
+  context.strokeStyle = "#171717";
+  context.lineWidth = 4;
+  context.lineCap = "round";
+  context.lineJoin = "round";
+
+  function getPosition(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+      x: (event.clientX - rect.left) *
+        canvas.width / rect.width,
+
+      y: (event.clientY - rect.top) *
+        canvas.height / rect.height
+    };
+  }
+
+  canvas.addEventListener("pointerdown", event => {
+    event.preventDefault();
+
+    signatureDrawing = true;
+    signatureHasContent = true;
+
+    canvas.setPointerCapture(event.pointerId);
+
+    const position = getPosition(event);
+
+    context.beginPath();
+    context.moveTo(position.x, position.y);
+  });
+
+  canvas.addEventListener("pointermove", event => {
+    if (!signatureDrawing) return;
+
+    event.preventDefault();
+
+    const position = getPosition(event);
+
+    context.lineTo(position.x, position.y);
+    context.stroke();
+  });
+
+  function stopDrawing() {
+    signatureDrawing = false;
+    context.closePath();
+  }
+
+  canvas.addEventListener("pointerup", stopDrawing);
+  canvas.addEventListener("pointercancel", stopDrawing);
+
+  const clearButton = $("#clear-signature");
+
+  if (clearButton) {
+    clearButton.addEventListener("click", clearSignature);
+  }
+
+  function clearSignature() {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    signatureHasContent = false;
+  }
+
+  window.clearWeddingSignature = clearSignature;
+}
+
+function getSignatureData() {
+  const canvas = $("#signature-canvas");
+
+  if (!canvas || !signatureHasContent) return "";
+
+  return canvas.toDataURL("image/png");
+}
+
+/* ---------------- GUEST WISHES ---------------- */
+
 async function loadWishes() {
-try {
-const data = await getJson("/api/wishes");
-wishes = Array.isArray(data) ? data : [];
-} catch {
-wishes = [];
-}
-renderWishes();
-}
+  const container = $("#wishes-list");
 
-function renderWishes() {
-const list = $("#wishList");
-list.replaceChildren();
-if (!wishes.length) {
-list.append(el("p", { class: "muted center", text: t("gb_empty") }));
-return;
-}
-wishes.forEach((w) => {
-list.append(el("article", { class: "wish" }, [
-el("div", { class: "wish-head" }, [
-el("strong", { text: w.name }),
-el("span", { class: "badge", text: w.language === "am" ? "አማርኛ" : "English" }),
-]),
-el("time", { class: "muted", text: fmtDate(w.created_at) }),
-w.message ? el("p", { class: "wish-msg", text: w.message }) : null,
-w.signature_url ? el("img", { class: "wish-sig", src: w.signature_url, alt: "Signature", loading: "lazy" }) : null,
-]));
-});
-}
+  if (!container) return;
 
-$("#wishForm").addEventListener("submit", async (e) => {
-e.preventDefault();
-const st = $("#wishStatus");
-const btn = $("#wishSubmit");
-const name = $("#wishName").value.trim();
-const message = $("#wishMessage").value.trim();
-if (name.length < 2) return setStatus(st, "err", errText("name_required"));
-if (!message && !hasInk) return setStatus(st, "err", errText("wish_or_signature_required"));
+  try {
+    const result = await apiRequest(CONFIG.api.wishes);
 
-btn.disabled = true;    
-setStatus(st, "", t("sending"));    
-try {    
-  const fd = new FormData();    
-  fd.append("name", name);    
-  fd.append("language", $("#wishLang").value);    
-  fd.append("message", message);    
-  fd.append("website", $("#wishWebsite").value);    
-  fd.append("cf-turnstile-response", tsToken("wish"));    
-  if (hasInk) {    
-    const blob = await canvasBlob();    
-    if (!blob) throw new Error("signature_invalid");    
-    fd.append("signature", blob, "signature.png");    
-  }    
-  
-  const res = await fetch("/api/wishes", { method: "POST", body: fd });    
-  const data = await res.json().catch(() => ({}));    
-  if (!res.ok) throw new Error(data.error || "server_error");    
-  
-  $("#wishForm").reset();    
-  clearSig();    
-  tsReset("wish");    
-  setStatus(st, "ok", t("gb_pending_ok"));    
-} catch (err) {    
-  tsReset("wish");    
-  setStatus(st, "err", errText(err.message));    
-} finally {    
-  btn.disabled = false;    
+    const wishes = Array.isArray(result)
+      ? result
+      : result.wishes || [];
+
+    container.replaceChildren();
+
+    if (!wishes.length) {
+      container.textContent = t("noWishes");
+      return;
+    }
+
+    wishes.forEach(wish => {
+      const card = document.createElement("article");
+      card.className = "wish-card";
+
+      const name = document.createElement("h3");
+      name.textContent = wish.name || "Guest";
+
+      const message = document.createElement("p");
+      message.textContent = wish.message || "";
+
+      card.append(name, message);
+
+      if (wish.signature_url) {
+        const image = document.createElement("img");
+
+        image.src = wish.signature_url;
+        image.alt = "Guest signature";
+        image.loading = "lazy";
+
+        card.append(image);
+      }
+
+      container.append(card);
+    });
+
+  } catch (error) {
+    console.error("Wishes loading error:", error);
+    container.textContent = t("wishesError");
+  }
 }
 
-});
+function initializeWishForm() {
+  const form = $("#wish-form");
 
-$("#sigClear").addEventListener("click", clearSig);
+  if (!form) return;
 
-/* ---------- RSVP ---------- */
-$("#rsvpForm").addEventListener("submit", async (e) => {
-e.preventDefault();
-const st = $("#rsvpStatus");
-const btn = $("#rsvpSubmit");
-const choice = $("#rsvpAttend").value;
-const name = $("#rsvpName").value.trim();
-if (name.length < 2) return setStatus(st, "err", errText("name_required"));
-if (!choice) return setStatus(st, "err", errText("attend_required"));
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
 
-const body = {    
-  name,    
-  email: $("#rsvpEmail").value.trim(),    
-  phone: $("#rsvpPhone").value.trim(),    
-  attending: choice === "yes",    
-  guests: parseInt($("#rsvpGuests").value, 10) || 1,    
-  message: $("#rsvpMsg").value.trim(),    
-  website: $("#rsvpWebsite").value,    
-  "cf-turnstile-response": tsToken("rsvp"),    
-};    
-  
-btn.disabled = true;    
-setStatus(st, "", t("sending"));    
-try {    
-  const res = await fetch("/api/rsvp", {    
-    method: "POST",    
-    headers: { "Content-Type": "application/json" },    
-    body: JSON.stringify(body),    
-  });    
-  const data = await res.json().catch(() => ({}));    
-  if (!res.ok) throw new Error(data.error || "server_error");    
-  
-  $("#rsvpForm").reset();    
-  tsReset("rsvp");    
-  setStatus(st, "ok", t("rsvp_ok"));    
-} catch (err) {    
-  tsReset("rsvp");    
-  setStatus(st, "err", errText(err.message));    
-} finally {    
-  btn.disabled = false;    
+    const status = $("#wish-message-status");
+    const submit = form.querySelector('[type="submit"]');
+
+    const data = {
+      name: form.elements.name.value.trim(),
+      language: form.elements.language.value,
+      message: form.elements.message.value.trim(),
+      signature: getSignatureData()
+    };
+
+    if (!data.name || !data.message) {
+      showStatus(status, t("required"), false);
+      return;
+    }
+
+    setButtonLoading(submit, true);
+
+    try {
+      await apiRequest(CONFIG.api.wishes, {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
+
+      showStatus(status, t("wishSuccess"));
+
+      form.reset();
+
+      if (window.clearWeddingSignature) {
+        window.clearWeddingSignature();
+      }
+
+      signatureHasContent = false;
+
+      await loadWishes();
+
+    } catch (error) {
+      console.error("Wish submission error:", error);
+
+      showStatus(
+        status,
+        error.message || t("networkError"),
+        false
+      );
+
+    } finally {
+      setButtonLoading(
+        submit,
+        false,
+        t("sendWish")
+      );
+    }
+  });
 }
 
-});
+/* ---------------- RSVP ---------------- */
 
-/* ---------- Gallery ---------- */
-async function loadMedia() {
-try {
-const [m, c] = await Promise.all([getJson("/api/media"), getJson("/api/categories")]);
-media = Array.isArray(m) ? m : [];
-categories = Array.isArray(c) ? c : [];
-} catch {
-media = [];
-categories = [];
-}
-renderHero();
-renderAll();
-}
+function initializeRsvpForm() {
+  const form = $("#rsvp-form");
 
-function renderHero() {
-const f = media.find((m) => m.is_featured && m.type === "image");
-if (!f) return;
-const bg = $("#heroBg");
-bg.style.backgroundImage = `url("${cdn(f.url, "f_auto,q_auto,w_1600,c_limit")}")`;
-bg.classList.add("on");
-}
+  if (!form) return;
 
-const capOf = (m) =>
-lang === "am"
-? m.caption_am || m.caption_en || m.caption || ""
-: m.caption_en || m.caption || m.caption_am || "";
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
 
-const catName = (slug) => {
-const c = categories.find((x) => x.slug === slug);
-return c ? (lang === "am" ? c.name_am : c.name_en) : "";
-};
+    const status = $("#rsvp-status");
+    const submit = form.querySelector('[type="submit"]');
 
-function renderFilters() {
-const bar = $("#filters");
-bar.replaceChildren();
-const make = (slug, label) => {
-const b = el("button", { type: "button", class: "chip" + (activeCat === slug ? " active" : ""), text: label });
-b.addEventListener("click", () => { activeCat = slug; renderAll(); });
-return b;
-};
-bar.append(make("all", t("filter_all")));
-categories.forEach((c) => bar.append(make(c.slug, lang === "am" ? c.name_am : c.name_en)));
-}
+    const data = {
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      phone: form.elements.phone.value.trim(),
+      guests: Number(form.elements.guests.value),
+      attending: form.elements.attending.value,
+      message: form.elements.message.value.trim()
+    };
 
-function renderGallery() {
-const g = $("#gallery-grid");
-g.replaceChildren();
-const items = media.filter((m) => activeCat === "all" || m.category === activeCat);
-imgItems = items.filter((m) => m.type === "image");
-if (!items.length) {
-g.append(el("p", { class: "muted center", text: t("gallery_empty") }));
-return;
-}
-items.forEach((m) => {
-const cap = capOf(m);
-let mediaNode;
-if (m.type === "video") {
-mediaNode = el("video", { src: m.url, controls: true, preload: "metadata", playsinline: true });
-} else {
-mediaNode = el("img", { src: cdn(m.url, "f_auto,q_auto,w_700,c_limit"), alt: cap, loading: "lazy" });
-mediaNode.addEventListener("click", () => openLightbox(imgItems.indexOf(m)));
-}
-g.append(el("figure", { class: "item" }, [
-mediaNode,
-el("figcaption", { class: "cap" }, [
-el("span", { text: cap }),
-el("small", { text: catName(m.category) }),
-]),
-]));
-});
+    if (
+      !data.name ||
+      !data.attending ||
+      !Number.isInteger(data.guests) ||
+      data.guests < 1 ||
+      data.guests > 20
+    ) {
+      showStatus(status, t("required"), false);
+      return;
+    }
+
+    setButtonLoading(submit, true);
+
+    try {
+      await apiRequest(CONFIG.api.rsvp, {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
+
+      showStatus(status, t("rsvpSuccess"));
+
+      form.reset();
+
+    } catch (error) {
+      console.error("RSVP submission error:", error);
+
+      showStatus(
+        status,
+        error.message || t("networkError"),
+        false
+      );
+
+    } finally {
+      setButtonLoading(
+        submit,
+        false,
+        t("submitRsvp")
+      );
+    }
+  });
 }
 
-function showLightbox() {
-const m = imgItems[lbIndex];
-const body = $("#lbBody");
-body.replaceChildren();
-if (!m) return;
-body.append(el("img", { src: cdn(m.url, "f_auto,q_auto,w_1600,c_limit"), alt: capOf(m) }));
-$("#lbCap").textContent = capOf(m);
+/* ---------------- GALLERY ---------------- */
+
+function getSafeImageUrl(value) {
+  if (!value || typeof value !== "string") return "";
+
+  try {
+    const url = new URL(value, window.location.origin);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      return "";
+    }
+
+    return url.href;
+
+  } catch {
+    return "";
+  }
 }
 
-function openLightbox(i) {
-if (i < 0) return;
-lbIndex = i;
-showLightbox();
-$("#lightbox").hidden = false;
-document.body.style.overflow = "hidden";
+async function loadCategories() {
+  try {
+    const result = await apiRequest(CONFIG.api.categories);
+
+    galleryCategories = Array.isArray(result)
+      ? result
+      : result.categories || [];
+
+    renderCategoryButtons();
+
+  } catch (error) {
+    console.error("Categories loading error:", error);
+  }
+}
+
+function renderCategoryButtons() {
+  const container = $("#filters");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  const allButton = document.createElement("button");
+
+  allButton.type = "button";
+  allButton.className = "filter-btn active";
+  allButton.dataset.category = "all";
+  allButton.textContent = t("all");
+
+  container.append(allButton);
+
+  galleryCategories.forEach(category => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "filter-btn";
+
+    button.dataset.category =
+      category.slug || category.name;
+
+    button.textContent =
+      currentLanguage === "am"
+        ? category.name_am || category.name
+        : category.name_en || category.name;
+
+    container.append(button);
+  });
+}
+
+async function loadGallery() {
+  const grid = $("#gallery-grid");
+
+  if (!grid) return;
+
+  try {
+    const result = await apiRequest(CONFIG.api.media);
+
+    galleryItems = Array.isArray(result)
+      ? result
+      : result.media || [];
+
+    renderGallery(activeCategory);
+
+  } catch (error) {
+    console.error("Gallery loading error:", error);
+    grid.textContent = t("galleryError");
+  }
+}
+
+function renderGallery(category = "all") {
+  const grid = $("#gallery-grid");
+
+  if (!grid) return;
+
+  activeCategory = category;
+  grid.replaceChildren();
+
+  const filtered = galleryItems.filter(item => {
+    const isImage =
+      !item.type ||
+      item.type === "image" ||
+      item.type === "photo";
+
+    const matches =
+      category === "all" ||
+      item.category === category ||
+      item.category_slug === category;
+
+    return isImage && matches;
+  });
+
+  if (!filtered.length) {
+    const empty = document.createElement("p");
+
+    empty.className = "gallery-loading";
+    empty.textContent = t("noPhotos");
+
+    grid.append(empty);
+    return;
+  }
+
+  filtered.forEach(item => {
+    const url = getSafeImageUrl(item.url);
+
+    if (!url) return;
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "gallery-item";
+    button.setAttribute(
+      "aria-label",
+      item.caption || "Open wedding photo"
+    );
+
+    const image = document.createElement("img");
+
+    image.src = url;
+    image.alt = item.caption || "Edom and Yohi";
+    image.loading = "lazy";
+
+    button.append(image);
+
+    button.addEventListener("click", () => {
+      openLightbox(url, item.caption);
+    });
+
+    grid.append(button);
+  });
+
+  $$(".filter-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.category === category
+    );
+  });
+}
+
+function initializeGalleryFilters() {
+  const filters = $("#filters");
+
+  if (!filters) return;
+
+  filters.addEventListener("click", event => {
+    const button = event.target.closest("[data-category]");
+
+    if (!button) return;
+
+    renderGallery(button.dataset.category);
+  });
+}
+
+/* ---------------- LIGHTBOX ---------------- */
+
+function openLightbox(url, caption = "") {
+  const lightbox = $("#lightbox");
+  const image = $("#lightbox-image");
+
+  if (!lightbox || !image) return;
+
+  image.src = url;
+  image.alt = caption || "Wedding gallery photo";
+
+  lightbox.classList.add("open");
+  document.body.style.overflow = "hidden";
 }
 
 function closeLightbox() {
-$("#lightbox").hidden = true;
-document.body.style.overflow = "";
-$("#lbBody").replaceChildren();
+  const lightbox = $("#lightbox");
+  const image = $("#lightbox-image");
+
+  if (!lightbox) return;
+
+  lightbox.classList.remove("open");
+
+  if (image) image.src = "";
+
+  document.body.style.overflow = "";
 }
 
-function stepLightbox(d) {
-if (!imgItems.length) return;
-lbIndex = (lbIndex + d + imgItems.length) % imgItems.length;
-showLightbox();
+function initializeLightbox() {
+  const closeButton = $("#lightbox-close");
+  const lightbox = $("#lightbox");
+
+  if (closeButton) {
+    closeButton.addEventListener("click", closeLightbox);
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener("click", event => {
+      if (event.target === lightbox) {
+        closeLightbox();
+      }
+    });
+  }
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeLightbox();
+    }
+  });
 }
 
-$("#lbClose").addEventListener("click", closeLightbox);
-$("#lbPrev").addEventListener("click", () => stepLightbox(-1));
-$("#lbNext").addEventListener("click", () => stepLightbox(1));
-document.addEventListener("keydown", (e) => {
-if ($("#lightbox").hidden) return;
-if (e.key === "Escape") closeLightbox();
-if (e.key === "ArrowLeft") stepLightbox(-1);
-if (e.key === "ArrowRight") stepLightbox(1);
-});
-let touchX = null;
-const lb = $("#lightbox");
-lb.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
-lb.addEventListener("touchend", (e) => {
-if (touchX === null) return;
-const dx = e.changedTouches[0].clientX - touchX;
-if (Math.abs(dx) > 50) stepLightbox(dx < 0 ? 1 : -1);
-touchX = null;
-}, { passive: true });
+/* ---------------- QR CODE ---------------- */
 
-/* ---------- QR print ---------- */
-$("#printBtn").addEventListener("click", () => window.print());
+function initializeQrCode() {
+  const qr = $("#wedding-qr");
 
-/* ---------- Language toggle ---------- */
-$("#langToggle").addEventListener("click", () => {
-lang = lang === "am" ? "en" : "am";
-try { localStorage.setItem(LANG_KEY, lang); } catch {}
-applyLang();
-});
+  if (!qr) return;
 
-/* ---------- Boot ---------- */
-applyLang();
-tick();
-setInterval(tick, 1000);
-sizeCanvas();
-loadMedia();
-loadWishes();
-initTurnstile();
-})(); 
+  qr.src = `${CONFIG.api.qr}?v=${Date.now()}`;
+
+  qr.addEventListener("error", () => {
+    qr.alt = "QR code is temporarily unavailable";
+  });
+}
+
+/* ---------------- PRINT ---------------- */
+
+function initializePrint() {
+  const button = $("#print-invitation");
+
+  if (!button) return;
+
+  button.addEventListener("click", () => {
+    window.print();
+  });
+}
+
+/* ---------------- FOOTER ---------------- */
+
+function initializeFooter() {
+  const year = $("#current-year");
+
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+}
+
+/* ---------------- INITIALIZATION ---------------- */
+
+async function initializeWeddingWebsite() {
+  initializeLanguage();
+  initializeNavigation();
+  initializeWeddingDetails();
+  initializeSignature();
+  initializeWishForm();
+  initializeRsvpForm();
+  initializeGalleryFilters();
+  initializeLightbox();
+  initializePrint();
+  initializeFooter();
+  initializeQrCode();
+
+  updateCountdown();
+
+  setInterval(
+    updateCountdown,
+    1000
+  );
+
+  await Promise.all([
+    loadCategories(),
+    loadGallery(),
+    loadWishes()
+  ]);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener(
+    "DOMContentLoaded",
+    initializeWeddingWebsite
+  );
+} else {
+  initializeWeddingWebsite();
+}
