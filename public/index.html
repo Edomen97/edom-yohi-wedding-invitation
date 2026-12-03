@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,6 +21,7 @@ body.am{font-family:'Noto Sans Ethiopic',sans-serif}
 button,input,textarea,select{font:inherit}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer}
+
 .site-header{position:fixed;inset:0 0 auto;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:15px 7%;background:rgba(8,8,8,.95);border-bottom:1px solid #d4af3733;backdrop-filter:blur(15px)}
 .brand{display:flex;align-items:center;gap:12px}
 .brand-monogram{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--gold)}
@@ -30,7 +32,24 @@ button{cursor:pointer}
 .header-actions{display:flex;align-items:center;gap:15px}
 .language-toggle{color:var(--gold);border:1px solid #d4af3780;background:transparent;padding:8px 12px;border-radius:3px;font-size:12px}
 .menu-toggle{display:none;background:transparent;border:0;color:var(--gold);font-size:25px}
-.hero-section{min-height:100svh;display:flex;justify-content:center;align-items:center;text-align:center;position:relative;padding:130px 20px 80px;background:linear-gradient(#0008,#000d),url('/images/couple.png') center/cover no-repeat}
+
+.hero-section{
+min-height:100svh;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+position:relative;
+padding:130px 20px 80px;
+background-image:
+linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.78)),
+url('/File_00000000c90c82119c474328748a84f5.png');
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+background-attachment:scroll;
+}
+
 .hero-content{position:relative;z-index:2;max-width:850px}
 .hero-eyebrow,.section-kicker{color:var(--gold);font-size:10px;letter-spacing:5px;margin-bottom:20px}
 .hero-title{display:flex;flex-direction:column;align-items:center;line-height:1.1;margin:20px 0}
@@ -44,16 +63,19 @@ button{cursor:pointer}
 .gold-button{display:inline-flex;justify-content:center;align-items:center;gap:18px;background:var(--gold);color:#080808;border:1px solid var(--gold);padding:14px 25px;font-size:10px;font-weight:700;letter-spacing:2px;transition:.3s}
 .gold-button:hover{background:transparent;color:var(--gold)}
 .gold-button:disabled{opacity:.5;cursor:not-allowed}
+
 .section-padding{padding:100px 8%}
 .section-heading{text-align:center;margin-bottom:55px}
 .section-heading h2{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,6vw,55px);font-weight:400}
 .heading-ornament{display:block;color:var(--gold);margin:15px 0}
 .section-heading p{color:var(--muted);font-size:13px}
+
 .countdown-section{background:#101010;padding:75px 20px;text-align:center;border-block:1px solid #d4af3726}
 .countdown-grid{display:flex;justify-content:center;gap:clamp(20px,7vw,75px);flex-wrap:wrap}
 .countdown-item{display:flex;flex-direction:column;min-width:65px}
 .countdown-number{color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:clamp(40px,8vw,65px);line-height:1.2}
 .countdown-label{color:var(--muted);font-size:10px;letter-spacing:2px}
+
 .story-content{max-width:1050px;margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px}
 .story-image-frame{position:relative;padding:0;border:0}
 .story-image{width:100%;display:block;min-height:300px;max-height:500px;object-fit:cover;border-radius:3px}
@@ -66,14 +88,16 @@ button{cursor:pointer}
 .verse-mark{color:var(--gold);font-family:Georgia,serif;font-size:60px;line-height:1}
 .bible-verse p{color:#ddd;font-family:'Cormorant Garamond',serif;font-size:22px}
 .verse-reference{display:block;color:var(--gold);font-size:10px;letter-spacing:3px;margin-top:20px}
+
 .special-messages{background:#0c0c0c}
 .messages-grid{max-width:1150px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .message-card{position:relative;padding:35px 27px;background:linear-gradient(145deg,#171717,#090909);border:1px solid #d4af374d;transition:.3s}
 .message-card:hover{transform:translateY(-6px);border-color:var(--gold)}
 .message-number{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:38px}
 .message-card h3{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;color:var(--gold-light);margin:12px 0 18px}
-.message-card p{font-size:12px;color:#ccc;line-height:2;margin-bottom:14px}
+.message-card p{font-size:12px;color:#ccc;line-height:2;margin-bottom:14px;white-space:pre-line}
 .message-verse{display:block;border-top:1px solid #d4af374d;padding-top:15px;margin-top:20px;color:var(--gold);font-size:10px;letter-spacing:1px}
+
 .details-section{background:#101010;text-align:center}
 .details-grid{max-width:1050px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .detail-card{padding:40px 20px;border:1px solid #d4af3740;background:#090909}
@@ -82,6 +106,7 @@ button{cursor:pointer}
 .detail-card p{color:var(--gold-light);margin:15px 0;font-size:14px}
 .detail-card span{color:var(--muted);font-size:9px;letter-spacing:2px}
 .text-link{display:inline-flex;gap:15px;color:var(--gold);font-size:11px;letter-spacing:2px;margin-top:35px}
+
 .gallery-filters{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:35px}
 .filter-btn,.outline-button{background:transparent;color:var(--gold);border:1px solid #d4af3780;padding:10px 18px;font-size:10px}
 .filter-btn.active,.filter-btn:hover,.outline-button:hover{background:var(--gold);color:#080808}
@@ -90,6 +115,7 @@ button{cursor:pointer}
 .gallery-item img{width:100%;height:300px;object-fit:cover;display:block;transition:transform .5s}
 .gallery-item:hover img{transform:scale(1.05)}
 .gallery-loading{color:var(--muted);text-align:center;grid-column:1/-1}
+
 .guestbook-section{background:#101010}
 .guestbook-form,.rsvp-form{max-width:750px;margin:auto;padding:35px;background:#090909;border:1px solid #d4af3740}
 .form-group{margin-bottom:22px}
@@ -110,17 +136,20 @@ button{cursor:pointer}
 .wish-card h3{color:var(--gold);font-size:14px}
 .wish-card p{color:#ccc;font-size:13px;margin-top:8px;white-space:pre-wrap}
 .wish-card img{max-width:180px;max-height:70px;object-fit:contain;margin-top:12px;background:white}
+
 .rsvp-section{background:#090909}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .attendance-options{display:flex;gap:20px;flex-wrap:wrap}
 .attendance-option{display:flex;align-items:center;gap:8px;color:#ddd;font-size:12px}
 .attendance-option input{accent-color:var(--gold)}
+
 .qr-section{text-align:center;background:#101010}
 .qr-card{max-width:420px;margin:auto;padding:35px;background:#080808;border:1px solid #d4af3766}
 .qr-card img{width:190px;height:190px;background:white;padding:10px}
 .qr-card p{color:var(--gold);letter-spacing:4px;margin:20px 0}
 .qr-card p span{color:white}
 .qr-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+
 .site-footer{padding:60px 20px 25px;text-align:center;background:#050505;border-top:1px solid #d4af3733}
 .footer-monogram{color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:45px}
 .footer-monogram span{color:white}
@@ -128,30 +157,64 @@ button{cursor:pointer}
 .site-footer p{color:#aaa;font-size:11px}
 .footer-divider{width:60px;height:1px;background:var(--gold);margin:25px auto}
 .copyright{letter-spacing:1px}
+
 .lightbox{display:none;position:fixed;inset:0;z-index:2000;background:#000f;justify-content:center;align-items:center;padding:25px}
 .lightbox.open{display:flex}
 .lightbox img{max-width:95%;max-height:85vh;object-fit:contain}
 .lightbox-close{position:absolute;top:20px;right:25px;color:white;background:none;border:0;font-size:35px}
-@media(max-width:900px){.main-nav{gap:10px}.main-nav a{font-size:9px}.site-header{padding:13px 4%}.story-content{gap:30px}.messages-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:700px){
-.site-header{padding:12px 5%}.brand-name{font-size:9px;letter-spacing:2px}.menu-toggle{display:block}
-.main-nav{display:none;position:absolute;top:100%;left:0;right:0;padding:20px;background:#090909;border-bottom:1px solid #d4af374d;flex-direction:column;text-align:center;gap:18px}
-.main-nav.open{display:flex}.main-nav a{font-size:11px}
-.hero-section{min-height:90svh}.section-padding{padding:75px 6%}
-.story-content{grid-template-columns:1fr;gap:35px}.story-image-frame{max-width:480px;margin:auto}
-.messages-grid,.details-grid{grid-template-columns:1fr}
-.gallery-grid{grid-template-columns:repeat(2,1fr);gap:10px}.gallery-item img{height:190px}
-.form-row{grid-template-columns:1fr;gap:0}.guestbook-form,.rsvp-form{padding:22px 16px}
-.countdown-grid{gap:25px}
+
+@media(max-width:900px){
+.main-nav{gap:10px}
+.main-nav a{font-size:9px}
+.site-header{padding:13px 4%}
+.story-content{gap:30px}
+.messages-grid{grid-template-columns:1fr 1fr}
 }
-@media(max-width:400px){.gallery-grid{grid-template-columns:1fr}.gallery-item img{height:260px}.hero-name{font-size:75px}.qr-card{padding:20px}}
-@media print{body{background:white;color:black}.site-header,.site-footer,.form-submit,.qr-actions{display:none}.hero-section{min-height:90vh}}
+
+@media(max-width:700px){
+.site-header{padding:12px 5%}
+.brand-name{font-size:9px;letter-spacing:2px}
+.menu-toggle{display:block}
+.main-nav{display:none;position:absolute;top:100%;left:0;right:0;padding:20px;background:#090909;border-bottom:1px solid #d4af374d;flex-direction:column;text-align:center;gap:18px}
+.main-nav.open{display:flex}
+.main-nav a{font-size:11px}
+.hero-section{min-height:90svh;background-position:center}
+.section-padding{padding:75px 6%}
+.story-content{grid-template-columns:1fr;gap:35px}
+.story-image-frame{max-width:480px;margin:auto}
+.messages-grid,.details-grid{grid-template-columns:1fr}
+.gallery-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.gallery-item img{height:190px}
+.form-row{grid-template-columns:1fr;gap:0}
+.guestbook-form,.rsvp-form{padding:22px 16px}
+.countdown-grid{gap:25px}
+.message-card{padding:28px 20px}
+.message-card h3{font-size:25px}
+.message-card p{font-size:13px;line-height:2}
+}
+
+@media(max-width:400px){
+.gallery-grid{grid-template-columns:1fr}
+.gallery-item img{height:260px}
+.hero-name{font-size:75px}
+.qr-card{padding:20px}
+}
+
+@media print{
+body{background:white;color:black}
+.site-header,.site-footer,.form-submit,.qr-actions{display:none}
+.hero-section{min-height:90vh}
+}
 </style>
 </head>
 
 <body>
 <header class="site-header">
-<a href="#home" class="brand"><span class="brand-monogram">E&Y</span><span class="brand-name">EDOM & YOHI</span></a>
+<a href="#home" class="brand">
+<span class="brand-monogram">E&Y</span>
+<span class="brand-name">EDOM & YOHI</span>
+</a>
+
 <nav class="main-nav" id="main-nav">
 <a href="#home" data-en="Home" data-am="መነሻ">Home</a>
 <a href="#story" data-en="Our Story" data-am="ታሪካችን">Our Story</a>
@@ -161,6 +224,7 @@ button{cursor:pointer}
 <a href="#guestbook" data-en="Wishes" data-am="ምኞቶች">Wishes</a>
 <a href="#rsvp" data-en="RSVP" data-am="ምላሽ">RSVP</a>
 </nav>
+
 <div class="header-actions">
 <button class="language-toggle" id="langToggle" type="button">EN | አማ</button>
 <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menu">☰</button>
@@ -168,10 +232,15 @@ button{cursor:pointer}
 </header>
 
 <main>
+
 <section class="hero-section" id="home">
 <div class="hero-content">
 <p class="hero-eyebrow" data-en="TOGETHER WITH OUR FAMILIES" data-am="ከቤተሰቦቻችን ጋር">TOGETHER WITH OUR FAMILIES</p>
-<h1 class="hero-title"><span class="hero-name">Edom</span><span class="hero-ampersand">&</span><span class="hero-name">Yohi</span></h1>
+<h1 class="hero-title">
+<span class="hero-name">Edom</span>
+<span class="hero-ampersand">&</span>
+<span class="hero-name">Yohi</span>
+</h1>
 <p class="hero-subtitle" data-en="Joyfully invite you to celebrate our wedding" data-am="የሰርጋችንን በዓል ከእኛ ጋር እንድታከብሩ በደስታ ጋብዘናችኋል">Joyfully invite you to celebrate our wedding</p>
 <div class="hero-divider"><span></span><span class="divider-diamond">◆</span><span></span></div>
 <p class="wedding-date" id="wedding-date">OUR SPECIAL DAY</p>
@@ -195,10 +264,15 @@ button{cursor:pointer}
 <section class="story-section section-padding" id="story">
 <div class="section-heading">
 <span class="section-kicker" data-en="A STORY WRITTEN BY GOD" data-am="በእግዚአብሔር የተመራ ታሪክ">A STORY WRITTEN BY GOD</span>
-<h2 data-en="Our Story" data-am="የእኛ ታሪክ">Our Story</h2><span class="heading-ornament">✦</span>
+<h2 data-en="Our Story" data-am="የእኛ ታሪክ">Our Story</h2>
+<span class="heading-ornament">✦</span>
 </div>
+
 <div class="story-content">
-<div class="story-image-frame"><img src="/images/couple.png" alt="Edom and Yohi" class="story-image" loading="lazy"></div>
+<div class="story-image-frame">
+<img src="/File_00000000c90c82119c474328748a84f5.png" alt="Edom and Yohi" class="story-image" loading="lazy">
+</div>
+
 <div class="story-text">
 <p class="story-intro" data-en="Two lives, one journey, and a future built together." data-am="ሁለት ሕይወቶች፣ አንድ ጉዞ፣ እና በአንድነት የሚገነባ የወደፊት ሕይወት።">Two lives, one journey, and a future built together.</p>
 <p data-en="We are grateful to God for bringing our paths together. Through every season, we have learned the beauty of patience, understanding, faith, and commitment." data-am="መንገዳችንን ስላገናኘልን ለእግዚአብሔር እናመሰግናለን። በሁሉም ወቅቶች ትዕግሥትን፣ መግባባትን፣ እምነትን እና ቁርጠኝነትን ተምረናል።">We are grateful to God for bringing our paths together. Through every season, we have learned the beauty of patience, understanding, faith, and commitment.</p>
@@ -206,7 +280,12 @@ button{cursor:pointer}
 <p class="signature-names">Edom <span>&</span> Yohi</p>
 </div>
 </div>
-<div class="bible-verse"><span class="verse-mark">“</span><p data-en="And now these three remain: faith, hope and love. But the greatest of these is love." data-am="እነዚህም ሦስቱ ይኖራሉ፤ እምነት፣ ተስፋ፣ ፍቅር፤ ከእነዚህም የሚበልጠው ፍቅር ነው።">And now these three remain: faith, hope and love. But the greatest of these is love.</p><span class="verse-reference">1 CORINTHIANS 13:13</span></div>
+
+<div class="bible-verse">
+<span class="verse-mark">“</span>
+<p data-en="And now these three remain: faith, hope and love. But the greatest of these is love." data-am="እነዚህም ሦስቱ ይኖራሉ፤ እምነት፣ ተስፋ፣ ፍቅር፤ ከእነዚህም የሚበልጠው ፍቅር ነው።">And now these three remain: faith, hope and love. But the greatest of these is love.</p>
+<span class="verse-reference">1 CORINTHIANS 13:13</span>
+</div>
 </section>
 
 <section class="special-messages section-padding" id="special-messages">
@@ -216,62 +295,96 @@ button{cursor:pointer}
 <span class="heading-ornament">✦</span>
 <p data-en="With gratitude, faith and sincere hearts." data-am="በምስጋና፣ በእምነት እና ከልብ በሆነ ስሜት።">With gratitude, faith and sincere hearts.</p>
 </div>
+
 <div class="messages-grid">
 
+<!-- MESSAGE 1: YOHΙ -->
 <article class="message-card">
 <span class="message-number">01</span>
-<h3 data-en="To My Beloved Yohi" data-am="ለውዷ ዮሂ">To My Beloved Yohi</h3>
+<h3 data-en="To My Beloved Yohi" data-am="ለውዷ ባለቤቴ Yohi — ከEdom">To My Beloved Yohi</h3>
+
 <div data-en>
-<p>My dear Yohi, as we prepare to begin this new chapter, I want you to know that I do not take the gift of sharing my life with you lightly. I thank God for your presence in my life and for the opportunity to build a home and a future together.</p>
-<p>I promise to respect you, listen to you, stand beside you in difficult seasons, celebrate your achievements, and never stop learning how to be a better husband. I cannot promise that every day will be easy, but I promise to face every day with honesty, patience, prayer, and commitment.</p>
-<p>May our home be a place of peace, kindness, forgiveness, prayer, and understanding. May we encourage each other to grow in faith and become better people. I look forward to walking beside you, sharing responsibilities, making memories, and building a family founded on God's guidance.</p>
+<p>My dear Yohi, as we prepare to begin this new chapter, I thank God for bringing you into my life. I promise to respect you, listen to you, stand beside you through difficult seasons, and build a home founded on faith, patience, forgiveness, and understanding.</p>
+<p>I cannot promise that every day will be easy, but I promise to keep learning, to correct my mistakes, and to support you. May our home be filled with peace, prayer, kindness, and God's blessings.</p>
 </div>
+
 <div data-am>
-<p>ውዷ ዮሂ፣ ይህን አዲስ የሕይወት ምዕራፍ ለመጀመር ስንዘጋጅ፣ ከአንቺ ጋር ሕይወቴን የመጋራት እድል ለእኔ ትልቅ ስጦታ መሆኑን እንድታውቂ እፈልጋለሁ። በሕይወቴ ስላለሽ እና በአንድነት ቤተሰብና የወደፊት ሕይወት ለመገንባት ስለተሰጠን እድል እግዚአብሔርን አመሰግናለሁ።</p>
-<p>ላንቺ ክብር እንደምሰጥ፣ እንደማዳምጥሽ፣ በአስቸጋሪ ጊዜያት ከጎንሽ እንደምቆም፣ በስኬትሽ እንደምደሰት እና የተሻለ ባል ለመሆን ሁልጊዜ እንደምማር ቃል እገባለሁ። ሁሉም ቀናት ቀላል እንደሚሆኑ ባልልም፣ እያንዳንዱን ቀን በታማኝነት፣ በትዕግሥት፣ በጸሎትና በቁርጠኝነት እንደምንጋፈጥ ቃል እገባለሁ።</p>
-<p>ቤታችን የሰላም፣ የደግነት፣ የይቅርታ፣ የጸሎትና የመግባባት ቦታ ይሁን። በእምነት እንድናድግና የተሻሉ ሰዎች እንድንሆን እርስ በርሳችን እንደጋገፍ። ከአንቺ ጋር መንገድ መሄድን፣ ኃላፊነት መጋራትን፣ ትዝታዎችን መፍጠርንና በእግዚአብሔር መሪነት ቤተሰብ መገንባትን በጉጉት እጠብቃለሁ።</p>
+<p>ውዷ ዮሂዬ፣ የሕይወቴ ውድ ሰው፣</p>
+<p>ዛሬ ስለአንቺ ሳስብ በልቤ ውስጥ የምስጋና ቃላት ብዙ ይፈሳሉ። አንቺን ማግኘቴ በራሴ የፈጠርኩት እድል ሳይሆን እግዚአብሔር በሕይወቴ ውስጥ ያደረገው በረከት እንደሆነ አምናለሁ።</p>
+<p>ከአንቺ ጋር የምጀምረው ይህ አዲስ ጉዞ ለእኔ የሰርግ ቀን ብቻ አይደለም። አንድ ላይ ለመኖር፣ ለመማር፣ ለመተጋገዝ፣ በደስታም ሆነ በፈተና ጊዜ እጅ ለእጅ ተያይዘን ለመጓዝ የምንገባው ቅዱስ ቃል ኪዳን ነው።</p>
+<p>ዮሂዬ፣ ሁልጊዜ ፍጹም ሰው ልሆን አልችልም፤ ግን ስህተቴን ለማረም፣ አንቺን ለመስማት፣ ለማክበርና ከጎንሽ ለመቆም እጥራለሁ። ደስታሽ ደስታዬ፣ ስኬትሽ ኩራቴ፣ ጭንቀትሽም የጋራ ጉዳያችን እንዲሆን እመኛለሁ። በሁሉም ወቅት አንድ ላይ እንድንቆም እፈልጋለሁ።</p>
+<p>አንድ ቀን ወደኋላ ተመልሰን የጀመርነውን ጉዞ ስናስታውስ፣ በትዕግሥት፣ በይቅርታ፣ በመከባበርና በእምነት የተሞላ ቤት እንደገነባን እንድንመሰክር ነው ምኞቴ።</p>
+<p>መጽሐፍ ቅዱስ በመክብብ 4፥9 ላይ፦ “ሁለት ከአንድ ይሻላሉ፤ ለድካማቸውም መልካም ዋጋ አላቸው” ይላል።</p>
+<p>ይህ ቃል የጋራ ሕይወታችን መሠረት እንዲሆን እመኛለሁ። በእግዚአብሔር ፊት የምንሰጠውን ቃል ኪዳን በክብር እንጠብቅ።</p>
+<p>አንቺ በሕይወቴ ውስጥ የተለየ ቦታ አለሽ። የዛሬዬ ውድ ሰው፣ የነገዬ የጋራ ሕልም፣ ከእኔ ጋር ቤተሰብ የምትገነቢ ውድ አጋሬ ነሽ።</p>
+<p>እግዚአብሔር በቤታችን ውስጥ ሰላሙን፣ በልባችን ውስጥ ትዕግሥቱን፣ በጉዞአችንም ላይ በረከቱን ያብዛልን።</p>
+<p><strong>ሁሌም ከጎንሽ፣ ኤዶም።</strong></p>
 </div>
-<span class="message-verse">ECCLESIASTES 4:9–10</span>
+<span class="message-verse">ECCLESIASTES 4:9</span>
 </article>
 
+<!-- MESSAGE 2: YOHΙ'S FAMILY -->
 <article class="message-card">
 <span class="message-number">02</span>
-<h3 data-en="To Yohi's Family" data-am="ለዮሂ ቤተሰቦች">To Yohi's Family</h3>
+<h3 data-en="To Yohi's Family" data-am="ለውድ የYohi ቤተሰቦች — ከEdom">To Yohi's Family</h3>
+
 <div data-en>
-<p>To Yohi's beloved family, I express my sincere gratitude and respect. Thank you for the love, care, guidance, and values you have given her throughout her life. The person she is today reflects the care and effort of the family that raised her.</p>
-<p>Thank you for welcoming me and allowing me to become part of your family's journey. I understand that marriage is not only the joining of two people, but also the joining of families, responsibilities, traditions, and hopes.</p>
-<p>I promise to honor Yohi, respect her family, value the relationship we share, and do my part to build a peaceful and respectful relationship between our families. May God bless your home with health, unity, peace, and lasting joy. I pray that our families will continue to support one another with kindness and understanding.</p>
+<p>To Yohi's beloved family, I express my sincere gratitude and respect. Thank you for the love, care, guidance, and values you have given her throughout her life.</p>
+<p>I understand that marriage is not only the joining of two people, but also the joining of families. I promise to honor Yohi, respect her family, and do my part to build a peaceful relationship between our families.</p>
+<p>May God bless your home with health, unity, peace, and lasting joy.</p>
 </div>
+
 <div data-am>
-<p>የዮሂ ውድ ቤተሰቦች፣ ለእናንተ ያለኝን ከልብ የመነጨ ምስጋናና ክብር እገልጻለሁ። በሕይወቷ ሁሉ የሰጣችኋት እንክብካቤ፣ መመሪያ፣ ድጋፍና መልካም እሴቶች እጅግ የሚያስመሰግኑ ናቸው። ዛሬ የምናውቃት ዮሂ የቤተሰቧን ፍቅርና ጥረት የምታንጸባርቅ ናት።</p>
-<p>እኔንም በመቀበላችሁና የቤተሰባችሁ ጉዞ አካል እንድሆን እድል በመስጠታችሁ አመሰግናለሁ። ጋብቻ የሁለት ሰዎች መገናኘት ብቻ ሳይሆን የሁለት ቤተሰቦች፣ የኃላፊነት፣ የባህልና የተስፋ መተሳሰር መሆኑን አውቃለሁ።</p>
-<p>ዮሂን እንደማከብር፣ ቤተሰቧን እንደማከብር፣ ያለንን ግንኙነት እንደምጠብቅና በሁለቱ ቤተሰቦች መካከል ሰላማዊና የክብር ግንኙነት ለመገንባት የበኩሌን እንደምወጣ ቃል እገባለሁ። እግዚአብሔር ቤታችሁን በጤና፣ በአንድነት፣ በሰላምና በዘላቂ ደስታ ይባርክ።</p>
+<p>ውድና ክቡራን የዮሂ ቤተሰቦች፣</p>
+<p>በዚህ ልዩ ቀን በመጀመሪያ ለእናንተ ያለኝን ከልብ የመነጨ አክብሮትና ምስጋና ለመግለጽ እወዳለሁ።</p>
+<p>ዛሬ ከእናንተ ጋር የምጋራው ደስታ የሰርግ ደስታ ብቻ አይደለም። የምወዳትን ሴት በእንክብካቤ፣ በምክርና በአስተዳደግ ያሳደጋችሁትን ቤተሰብ በክብር የምቀበልበት ታላቅ ቀን ነው።</p>
+<p>ዮሂን ለዛሬ እንድትደርስ ያደረጋችሁት ድካም፣ የሰጣችሁት ምክር፣ ያደረጋችሁት መስዋዕትነትና የሰጣችሁት እንክብካቤ ትልቅ ዋጋ እንዳለው አውቃለሁ። እኔም ይህን እምነትና አደራ በክብር እቀበላለሁ።</p>
+<p>ከዛሬ ጀምሮ የእናንተ ደስታ የእኔም ደስታ ነው፤ የእናንተ ስኬት የእኔም ደስታ ነው። በቤተሰብ መካከል ያለውን መተሳሰብና ክብር በመጠበቅ ወደፊት አንድ ላይ ለመጓዝ እመኛለሁ።</p>
+<p>የምጠይቀው አንድ ነገር አለ፤ በጋራ ሕይወታችን ውስጥ ምክራችሁን፣ ጸሎታችሁንና በጎ ምኞታችሁን እንድትቀጥሉልን ነው። ቤተሰብ በደስታ ቀን ብቻ ሳይሆን በሁሉም የሕይወት ወቅት በአንድነት ሲቆም ይበልጥ ይጠነክራል።</p>
+<p>መዝሙር 133፥1 እንዲህ ይላል፦ “እነሆ፥ ወንድሞች በአንድነት ተቀምጠው መኖራቸው እንዴት መልካምና ያማረ ነው!”</p>
+<p>ይህ የአንድነት በረከት በሁለቱም ቤተሰቦቻችን መካከል እንዲኖር እመኛለሁ።</p>
+<p>ለዮሂ ያደረጋችሁትን ሁሉ አመሰግናለሁ። ዛሬ እኔ ብቻዬን ሚስት አላገኘሁም፤ አዲስ ቤተሰብና አዲስ የዘመድነት ግንኙነትም አግኝቻለሁ።</p>
+<p>እግዚአብሔር ቤታችሁን በሰላም፣ በጤና፣ በደስታና በበረከት ይሙላ።</p>
+<p><strong>በከፍተኛ አክብሮት፣ ኤዶም።</strong></p>
 </div>
 <span class="message-verse">PSALM 133:1</span>
 </article>
 
+<!-- MESSAGE 3: WEDDING GUESTS -->
 <article class="message-card">
 <span class="message-number">03</span>
-<h3 data-en="To Our Wedding Guests" data-am="ለሰርጋችን እንግዶች">To Our Wedding Guests</h3>
+<h3 data-en="To Our Wedding Guests" data-am="ለክቡራን እንግዶቻችን — ከEdom & Yohi">To Our Wedding Guests</h3>
+
 <div data-en>
 <p>Dear family members, relatives, friends, and honored guests, thank you for being part of this special chapter in our lives. Your presence, prayers, encouragement, and good wishes mean a great deal to us.</p>
-<p>We know that sharing a celebration with loved ones makes the occasion more meaningful. Thank you for taking the time to stand with us, celebrate with us, and offer your blessings as we begin our married life.</p>
-<p>May the joy we share today remain in our hearts for years to come. We pray that God blesses each of you and your families with peace, good health, strength, and happiness. Welcome, and thank you for celebrating this day with us.</p>
+<p>Thank you for taking the time to stand with us, celebrate with us, and offer your blessings as we begin our married life.</p>
+<p>May God bless each of you and your families with peace, good health, strength, and happiness. Welcome, and thank you for celebrating this day with us.</p>
 </div>
+
 <div data-am>
-<p>ውድ ቤተሰቦቻችን፣ ዘመዶቻችን፣ ጓደኞቻችንና የተከበራችሁ እንግዶቻችን፣ በዚህ ልዩ የሕይወታችን ምዕራፍ አብራችሁን ስለሆናችሁ ከልብ እናመሰግናለን። መገኘታችሁ፣ ጸሎታችሁ፣ ማበረታቻችሁና መልካም ምኞታችሁ ለእኛ ትልቅ ትርጉም አለው።</p>
-<p>ደስታን ከምንወዳቸው ሰዎች ጋር መጋራት በዓሉን የበለጠ ልዩ እንደሚያደርገው እናውቃለን። ጊዜያችሁን ሰጥታችሁ ከጎናችን ለመቆም፣ አብራችሁን ለመደሰትና አዲሱን የትዳር ሕይወታችንን በበረከት ለመጀመር ስለረዳችሁን እናመሰግናለን።</p>
-<p>ዛሬ የምንጋራው ደስታ ለብዙ ዓመታት በልባችን ይኑር። እግዚአብሔር እያንዳንዳችሁንና ቤተሰቦቻችሁን በሰላም፣ በጤና፣ በጥንካሬና በደስታ እንዲባርክ እንጸልያለን። እንኳን ደህና መጣችሁ፤ በዚህ ቀን ከእኛ ጋር ስለተደሰታችሁ እናመሰግናለን።</p>
+<p>ውድ እንግዶቻችን፣ የተከበራችሁ ቤተሰቦች፣ ወዳጆችና የሕይወታችን አጋሮች፣</p>
+<p>ወደ ልዩ ቀናችን በደስታ በመጡ ጊዜያችሁን ሰጥታችሁ ከእኛ ጋር ለመሆን ስለመረጣችሁ ከልባችን እናመሰግናለን።</p>
+<p>ዛሬ በፊታችን የምናየው የሰዎች መሰብሰብ ብቻ አይደለም። በሕይወታችን ውስጥ የተለያዩ ጊዜያት ከጎናችን የቆማችሁ፣ የረዳችሁን፣ የመከራችሁንና ደስታችንን የተጋራችሁን ውድ ሰዎች ከእኛ ጋር መሆናችሁ ነው።</p>
+<p>አንዳንድ ቀናት በሕይወት ውስጥ በጣም ልዩ ሆነው በትዝታ ይቀራሉ። ለእኛ ይህ ቀን ከእነዚያ ቀናት አንዱ ነው። የጋራ ሕይወታችንን በእግዚአብሔር ፊት ስንጀምር እናንተ ከጎናችን መሆናችሁ ይህን ቀን የበለጠ ውብ ያደርገዋል።</p>
+<p>ለመጣችሁ፣ ለመረቃችሁ፣ ለጸለያችሁልን፣ ለመረባችሁንና ይህን ታላቅ ደስታ ከእኛ ጋር ለተጋራችሁ ሁሉ ልባዊ ምስጋናችን ይድረሳችሁ።</p>
+<p>1ኛ ቆሮንቶስ 13፥4-7 የሚያስተምረን ትዕግሥት፣ ቸርነት፣ ትሕትናና መታገስ የጋራ ሕይወት ውበቶች ናቸው። እኛም እነዚህን እሴቶች በቤታችን ውስጥ ለማኖር እንመኛለን።</p>
+<p>እንደ እንግዶቻችን ብቻ ሳይሆን የዚህ ደስታ አካል እንደሆናችሁ እንቆጥራችኋለን። ዛሬ የምትሰጡን ፈገግታ፣ መልካም ምኞት፣ ጸሎትና በጎ ቃል በልባችን ውስጥ ለረጅም ጊዜ የሚኖር ውድ ትዝታ ይሆናል።</p>
+<p>በዚህ ቀን ከእኛ ጋር ደስ ይበላችሁ፣ ተደሰቱ፣ ይህን የበረከት ቀን ከእኛ ጋር አክብሩ።</p>
+<p>እግዚአብሔር በእያንዳንዳችሁ ቤት ሰላምን፣ በሕይወታችሁ ደስታን፣ በሥራችሁ ስኬትን፣ በጉዞአችሁም ጥበቃን ያድርግላችሁ።</p>
+<p><strong>ከልባችን እናመሰግናለን።</strong></p>
+<p><strong>በክብርና በምስጋና፣ EDOM & YOHI።</strong></p>
 </div>
 <span class="message-verse">1 CORINTHIANS 13:4–7</span>
 </article>
+
 </div>
 </section>
 
 <section class="details-section section-padding" id="details">
 <div class="section-heading">
 <span class="section-kicker" data-en="SAVE THE DATE" data-am="ቀኑን ይያዙ">SAVE THE DATE</span>
-<h2 data-en="Wedding Details" data-am="የሰርጉ ዝርዝር">Wedding Details</h2><span class="heading-ornament">✦</span>
+<h2 data-en="Wedding Details" data-am="የሰርጉ ዝርዝር">Wedding Details</h2>
+<span class="heading-ornament">✦</span>
 </div>
 <div class="details-grid">
 <article class="detail-card"><div class="detail-icon">✧</div><h3 data-en="The Date" data-am="ቀን">The Date</h3><p id="detail-date">Date to be announced</p><span>OUR WEDDING DAY</span></article>
@@ -284,25 +397,31 @@ button{cursor:pointer}
 <section class="gallery-section section-padding" id="gallery">
 <div class="section-heading">
 <span class="section-kicker" data-en="OUR MEMORIES" data-am="ትዝታዎቻችን">OUR MEMORIES</span>
-<h2 data-en="Gallery" data-am="የፎቶ ማዕከል">Gallery</h2><span class="heading-ornament">✦</span>
+<h2 data-en="Gallery" data-am="የፎቶ ማዕከል">Gallery</h2>
+<span class="heading-ornament">✦</span>
 <p data-en="A few moments that tell our story." data-am="ታሪካችንን የሚናገሩ ውብ ትዝታዎች።">A few moments that tell our story.</p>
 </div>
-<div class="gallery-filters" id="filters"><button class="filter-btn active" type="button" data-category="all" data-en="All" data-am="ሁሉም">All</button></div>
+<div class="gallery-filters" id="filters">
+<button class="filter-btn active" type="button" data-category="all" data-en="All" data-am="ሁሉም">All</button>
+</div>
 <div class="gallery-grid" id="gallery-grid"><p class="gallery-loading">Loading our memories...</p></div>
 </section>
 
 <section class="guestbook-section section-padding" id="guestbook">
 <div class="section-heading">
 <span class="section-kicker" data-en="LEAVE US A MESSAGE" data-am="መልዕክት ይተዉልን">LEAVE US A MESSAGE</span>
-<h2 data-en="Guest Wishes" data-am="የእንግዶች መልዕክት">Guest Wishes</h2><span class="heading-ornament">✦</span>
+<h2 data-en="Guest Wishes" data-am="የእንግዶች መልዕክት">Guest Wishes</h2>
+<span class="heading-ornament">✦</span>
 <p data-en="Your kind words will become part of our memories." data-am="የሚያምሩ ቃላችሁ የትዝታችን አካል ይሆናሉ።">Your kind words will become part of our memories.</p>
 </div>
+
 <form class="guestbook-form" id="wish-form">
 <div class="form-group"><label for="wish-name">Your Name / ስምዎ</label><input id="wish-name" name="name" type="text" maxlength="80" required></div>
 <div class="form-group"><label for="wish-language">Message Language / የመልዕክቱ ቋንቋ</label><select id="wish-language" name="language"><option value="en">English</option><option value="am">አማርኛ</option></select></div>
 <div class="form-group"><label for="wish-message">Your Wishes / መልዕክትዎ</label><textarea id="wish-message" name="message" rows="5" maxlength="1500" required></textarea></div>
 <div class="signature-area">
-<label>Your Digital Signature / ዲጂታል ፊርማዎ</label><p>Sign below using your finger or mouse.</p>
+<label>Your Digital Signature / ዲጂታል ፊርማዎ</label>
+<p>Sign below using your finger or mouse.</p>
 <div class="signature-canvas-wrap"><canvas id="signature-canvas" width="900" height="260"></canvas></div>
 <div class="signature-actions"><button type="button" class="outline-button" id="clear-signature">Clear Signature</button></div>
 </div>
@@ -315,9 +434,11 @@ button{cursor:pointer}
 <section class="rsvp-section section-padding" id="rsvp">
 <div class="section-heading">
 <span class="section-kicker" data-en="KINDLY RESPOND" data-am="እባክዎ ምላሽ ይስጡ">KINDLY RESPOND</span>
-<h2 data-en="Will You Join Us?" data-am="ከእኛ ጋር ይታደማሉ?">Will You Join Us?</h2><span class="heading-ornament">✦</span>
+<h2 data-en="Will You Join Us?" data-am="ከእኛ ጋር ይታደማሉ?">Will You Join Us?</h2>
+<span class="heading-ornament">✦</span>
 <p data-en="Please let us know if you can celebrate with us." data-am="በዓላችንን ከእኛ ጋር ማክበር እንደሚችሉ ያሳውቁን።">Please let us know if you can celebrate with us.</p>
 </div>
+
 <form class="rsvp-form" id="rsvp-form">
 <div class="form-row">
 <div class="form-group"><label for="rsvp-name">Full Name / ሙሉ ስም</label><input id="rsvp-name" name="name" type="text" maxlength="100" required></div>
@@ -341,7 +462,12 @@ button{cursor:pointer}
 </section>
 
 <section class="qr-section section-padding" id="qr">
-<div class="section-heading"><span class="section-kicker">SHARE OUR INVITATION</span><h2>Digital Invitation</h2><span class="heading-ornament">✦</span><p>Scan the code to open our wedding invitation.</p></div>
+<div class="section-heading">
+<span class="section-kicker">SHARE OUR INVITATION</span>
+<h2>Digital Invitation</h2>
+<span class="heading-ornament">✦</span>
+<p>Scan the code to open our wedding invitation.</p>
+</div>
 <div class="qr-card">
 <img id="wedding-qr" src="/api/qr.svg" alt="Wedding invitation QR code">
 <p>EDOM <span>&</span> YOHI</p>
@@ -352,6 +478,7 @@ button{cursor:pointer}
 </div>
 </div>
 </section>
+
 </main>
 
 <footer class="site-footer">
@@ -376,14 +503,18 @@ function setLanguage(language){
  currentLanguage=translations[language]?language:'en';
  document.body.classList.toggle('am',currentLanguage==='am');
  document.documentElement.lang=currentLanguage;
+
  document.querySelectorAll('[data-en][data-am]').forEach(element=>{
   element.textContent=element.dataset[currentLanguage];
  });
+
  document.querySelectorAll('.message-card [data-en],.message-card [data-am]').forEach(element=>{
   element.style.display=element.hasAttribute('data-'+currentLanguage)?'block':'none';
  });
+
  localStorage.setItem('wedding-language',currentLanguage);
 }
+
 $('#langToggle').addEventListener('click',()=>setLanguage(currentLanguage==='en'?'am':'en'));
 setLanguage(currentLanguage);
 
@@ -393,6 +524,7 @@ $('#current-year').textContent=new Date().getFullYear();
 
 const countdown=$('#countdown');
 const weddingDate=new Date(countdown.dataset.weddingDate);
+
 function updateCountdown(){
  const difference=weddingDate.getTime()-Date.now();
  const values=difference>0?{
@@ -401,11 +533,13 @@ function updateCountdown(){
   minutes:Math.floor(difference/60000)%60,
   seconds:Math.floor(difference/1000)%60
  }:{days:0,hours:0,minutes:0,seconds:0};
+
  Object.entries(values).forEach(([key,value])=>{
   const element=$('#count-'+key);
   if(element)element.textContent=String(value).padStart(2,'0');
  });
 }
+
 updateCountdown();
 setInterval(updateCountdown,1000);
 $('#print-invitation').addEventListener('click',()=>window.print());
@@ -413,29 +547,47 @@ $('#print-invitation').addEventListener('click',()=>window.print());
 const canvas=$('#signature-canvas');
 const ctx=canvas.getContext('2d');
 let drawing=false,hasSignature=false;
+
 function canvasPosition(event){
  const rect=canvas.getBoundingClientRect();
  return{x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height};
 }
-ctx.strokeStyle='#171717';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
+
+ctx.strokeStyle='#171717';
+ctx.lineWidth=4;
+ctx.lineCap='round';
+ctx.lineJoin='round';
+
 canvas.addEventListener('pointerdown',event=>{
- drawing=true;hasSignature=true;canvas.setPointerCapture(event.pointerId);
- const point=canvasPosition(event);ctx.beginPath();ctx.moveTo(point.x,point.y);
+ drawing=true;
+ hasSignature=true;
+ canvas.setPointerCapture(event.pointerId);
+ const point=canvasPosition(event);
+ ctx.beginPath();
+ ctx.moveTo(point.x,point.y);
 });
+
 canvas.addEventListener('pointermove',event=>{
  if(!drawing)return;
- const point=canvasPosition(event);ctx.lineTo(point.x,point.y);ctx.stroke();
+ const point=canvasPosition(event);
+ ctx.lineTo(point.x,point.y);
+ ctx.stroke();
 });
+
 function stopDrawing(){drawing=false;ctx.closePath()}
 canvas.addEventListener('pointerup',stopDrawing);
 canvas.addEventListener('pointercancel',stopDrawing);
+
 $('#clear-signature').addEventListener('click',()=>{
- ctx.clearRect(0,0,canvas.width,canvas.height);hasSignature=false;
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ hasSignature=false;
 });
+
 function signatureData(){return hasSignature?canvas.toDataURL('image/png'):''}
 
 function showMessage(element,message,success=true){
- element.textContent=message;element.style.color=success?'#d4af37':'#ff7777';
+ element.textContent=message;
+ element.style.color=success?'#d4af37':'#ff7777';
 }
 
 async function loadWishes(){
@@ -446,47 +598,90 @@ async function loadWishes(){
   const result=await response.json();
   const wishes=Array.isArray(result)?result:result.wishes||[];
   container.replaceChildren();
-  if(!wishes.length){container.textContent='Be the first to leave a wish.';return}
+
+  if(!wishes.length){
+   container.textContent='Be the first to leave a wish.';
+   return;
+  }
+
   wishes.forEach(wish=>{
-   const card=document.createElement('article');card.className='wish-card';
-   const name=document.createElement('h3');name.textContent=wish.name||'Guest';
-   const message=document.createElement('p');message.textContent=wish.message||'';
+   const card=document.createElement('article');
+   card.className='wish-card';
+
+   const name=document.createElement('h3');
+   name.textContent=wish.name||'Guest';
+
+   const message=document.createElement('p');
+   message.textContent=wish.message||'';
+
    card.append(name,message);
+
    if(wish.signature_url){
     const signature=document.createElement('img');
-    signature.src=wish.signature_url;signature.alt='Guest signature';card.append(signature);
+    signature.src=wish.signature_url;
+    signature.alt='Guest signature';
+    card.append(signature);
    }
+
    container.append(card);
   });
- }catch(error){container.textContent='Guest wishes are temporarily unavailable.'}
+ }catch(error){
+  container.textContent='Guest wishes are temporarily unavailable.';
+ }
 }
 
 $('#wish-form').addEventListener('submit',async event=>{
  event.preventDefault();
- const form=event.currentTarget,status=$('#wish-message-status'),submit=form.querySelector('[type="submit"]');
+
+ const form=event.currentTarget;
+ const status=$('#wish-message-status');
+ const submit=form.querySelector('[type="submit"]');
+
  const data={
   name:form.elements.name.value.trim(),
   language:form.elements.language.value,
   message:form.elements.message.value.trim(),
   signature:signatureData()
  };
- if(!data.name||!data.message){showMessage(status,'Please enter your name and message.',false);return}
- submit.disabled=true;submit.textContent='SENDING...';
+
+ if(!data.name||!data.message){
+  showMessage(status,'Please enter your name and message.',false);
+  return;
+ }
+
+ submit.disabled=true;
+ submit.textContent='SENDING...';
+
  try{
   const response=await fetch('/api/wishes',{
-   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(data)
   });
+
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||'Unable to send your wish.');
+
   showMessage(status,'Your message has been submitted for approval.');
-  form.reset();ctx.clearRect(0,0,canvas.width,canvas.height);hasSignature=false;loadWishes();
- }catch(error){showMessage(status,error.message,false)}
- finally{submit.disabled=false;submit.textContent='SEND YOUR WISHES ↗'}
+  form.reset();
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  hasSignature=false;
+  loadWishes();
+ }catch(error){
+  showMessage(status,error.message,false);
+ }finally{
+  submit.disabled=false;
+  submit.textContent='SEND YOUR WISHES ↗';
+ }
 });
 
 $('#rsvp-form').addEventListener('submit',async event=>{
  event.preventDefault();
- const form=event.currentTarget,status=$('#rsvp-status'),submit=form.querySelector('[type="submit"]');
+
+ const form=event.currentTarget;
+ const status=$('#rsvp-status');
+ const submit=form.querySelector('[type="submit"]');
+
  const data={
   name:form.elements.name.value.trim(),
   email:form.elements.email.value.trim(),
@@ -495,85 +690,139 @@ $('#rsvp-form').addEventListener('submit',async event=>{
   attending:form.elements.attending.value,
   message:form.elements.message.value.trim()
  };
- if(!data.name||!data.attending){showMessage(status,'Please complete the required fields.',false);return}
- submit.disabled=true;submit.textContent='SUBMITTING...';
+
+ if(!data.name||!data.attending){
+  showMessage(status,'Please complete the required fields.',false);
+  return;
+ }
+
+ submit.disabled=true;
+ submit.textContent='SUBMITTING...';
+
  try{
   const response=await fetch('/api/rsvp',{
-   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(data)
   });
+
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||'Unable to submit RSVP.');
+
   showMessage(status,'Thank you. Your RSVP has been received.');
   form.reset();
- }catch(error){showMessage(status,error.message,false)}
- finally{submit.disabled=false;submit.textContent='SUBMIT RSVP ↗'}
+ }catch(error){
+  showMessage(status,error.message,false);
+ }finally{
+  submit.disabled=false;
+  submit.textContent='SUBMIT RSVP ↗';
+ }
 });
 
 let allMedia=[];
+
 function safeImageUrl(url){
  try{
   const parsed=new URL(url,window.location.origin);
   return['http:','https:'].includes(parsed.protocol)?parsed.href:'';
- }catch{return''}
+ }catch{
+  return'';
+ }
 }
 
 async function loadGallery(){
- const grid=$('#gallery-grid'),filters=$('#filters');
+ const grid=$('#gallery-grid');
+ const filters=$('#filters');
+
  try{
   const response=await fetch('/api/media');
   if(!response.ok)throw new Error('Gallery unavailable');
+
   const result=await response.json();
   allMedia=Array.isArray(result)?result:result.media||[];
+
   const categoriesResponse=await fetch('/api/categories');
+
   if(categoriesResponse.ok){
    const categoryResult=await categoriesResponse.json();
    const categories=Array.isArray(categoryResult)?categoryResult:categoryResult.categories||[];
+
    categories.forEach(category=>{
     const button=document.createElement('button');
-    button.type='button';button.className='filter-btn';
+    button.type='button';
+    button.className='filter-btn';
     button.dataset.category=category.slug||category.name;
-    button.textContent=category.name||category.slug;filters.append(button);
+    button.textContent=category.name||category.slug;
+    filters.append(button);
    });
   }
+
   renderGallery('all');
- }catch(error){grid.textContent='Gallery is temporarily unavailable.'}
+ }catch(error){
+  grid.textContent='Gallery is temporarily unavailable.';
+ }
 }
 
 function renderGallery(category){
- const grid=$('#gallery-grid');grid.replaceChildren();
+ const grid=$('#gallery-grid');
+ grid.replaceChildren();
+
  const media=allMedia.filter(item=>{
   const isImage=!item.type||item.type==='image';
   const matches=category==='all'||item.category===category||item.category_slug===category;
   return isImage&&matches;
  });
- if(!media.length){grid.textContent='No photos available yet.';return}
+
+ if(!media.length){
+  grid.textContent='No photos available yet.';
+  return;
+ }
+
  media.forEach(item=>{
-  const url=safeImageUrl(item.url);if(!url)return;
+  const url=safeImageUrl(item.url);
+  if(!url)return;
+
   const wrapper=document.createElement('button');
-  wrapper.type='button';wrapper.className='gallery-item';
-  wrapper.style.border='0';wrapper.style.padding='0';
+  wrapper.type='button';
+  wrapper.className='gallery-item';
+  wrapper.style.border='0';
+  wrapper.style.padding='0';
   wrapper.setAttribute('aria-label',item.caption||'Open photo');
+
   const img=document.createElement('img');
-  img.src=url;img.alt=item.caption||'Edom and Yohi wedding photo';img.loading='lazy';
+  img.src=url;
+  img.alt=item.caption||'Edom and Yohi wedding photo';
+  img.loading='lazy';
+
   wrapper.append(img);
+
   wrapper.addEventListener('click',()=>{
-   $('#lightbox-image').src=url;$('#lightbox').classList.add('open');
+   $('#lightbox-image').src=url;
+   $('#lightbox').classList.add('open');
   });
+
   grid.append(wrapper);
  });
 }
 
 $('#filters').addEventListener('click',event=>{
- const button=event.target.closest('[data-category]');if(!button)return;
+ const button=event.target.closest('[data-category]');
+ if(!button)return;
+
  document.querySelectorAll('.filter-btn').forEach(item=>item.classList.remove('active'));
- button.classList.add('active');renderGallery(button.dataset.category);
+ button.classList.add('active');
+ renderGallery(button.dataset.category);
 });
+
 $('#lightbox-close').addEventListener('click',()=>{
- $('#lightbox').classList.remove('open');$('#lightbox-image').src='';
+ $('#lightbox').classList.remove('open');
+ $('#lightbox-image').src='';
 });
+
 $('#lightbox').addEventListener('click',event=>{
  if(event.target.id==='lightbox'){
-  $('#lightbox').classList.remove('open');$('#lightbox-image').src='';
+  $('#lightbox').classList.remove('open');
+  $('#lightbox-image').src='';
  }
 });
 
