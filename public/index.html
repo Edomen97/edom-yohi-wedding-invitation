@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -110,9 +111,12 @@ background-attachment:scroll;
 .filter-btn,.outline-button{background:transparent;color:var(--gold);border:1px solid #d4af3780;padding:10px 18px;font-size:10px}
 .filter-btn.active,.filter-btn:hover,.outline-button:hover{background:var(--gold);color:#080808}
 .gallery-grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.gallery-item{position:relative;overflow:hidden;background:#161616}
-.gallery-item img{width:100%;height:300px;object-fit:cover;display:block;transition:transform .5s}
+.gallery-item{position:relative;overflow:hidden;background:#161616;min-width:0}
+.gallery-item img,.gallery-item video{width:100%;height:300px;object-fit:cover;display:block}
+.gallery-item img{transition:transform .5s}
 .gallery-item:hover img{transform:scale(1.05)}
+.gallery-item video{background:#000}
+.gallery-caption{padding:10px 12px;color:var(--gold-light);font-size:11px;text-align:center;overflow-wrap:anywhere}
 .gallery-loading{color:var(--muted);text-align:center;grid-column:1/-1}
 
 .guestbook-section{background:#101010}
@@ -159,8 +163,9 @@ background-attachment:scroll;
 
 .lightbox{display:none;position:fixed;inset:0;z-index:2000;background:#000f;justify-content:center;align-items:center;padding:25px}
 .lightbox.open{display:flex}
-.lightbox img{max-width:95%;max-height:85vh;object-fit:contain}
-.lightbox-close{position:absolute;top:20px;right:25px;color:white;background:none;border:0;font-size:35px}
+.lightbox img,.lightbox video{max-width:95%;max-height:85vh;object-fit:contain}
+.lightbox video{width:900px;background:#000}
+.lightbox-close{position:absolute;top:20px;right:25px;color:white;background:none;border:0;font-size:35px;z-index:2}
 
 @media(max-width:900px){
 .main-nav{gap:10px}
@@ -183,7 +188,7 @@ background-attachment:scroll;
 .story-image-frame{max-width:480px;margin:auto}
 .messages-grid,.details-grid{grid-template-columns:1fr}
 .gallery-grid{grid-template-columns:repeat(2,1fr);gap:10px}
-.gallery-item img{height:190px}
+.gallery-item img,.gallery-item video{height:190px}
 .form-row{grid-template-columns:1fr;gap:0}
 .guestbook-form,.rsvp-form{padding:22px 16px}
 .countdown-grid{gap:25px}
@@ -194,7 +199,7 @@ background-attachment:scroll;
 
 @media(max-width:400px){
 .gallery-grid{grid-template-columns:1fr}
-.gallery-item img{height:260px}
+.gallery-item img,.gallery-item video{height:260px}
 .hero-name{font-size:75px}
 .qr-card{padding:20px}
 }
@@ -300,12 +305,10 @@ body{background:white;color:black}
 <article class="message-card">
 <span class="message-number">01</span>
 <h3 data-en="To My Beloved Yohi" data-am="ለውዷ ባለቤቴ Yohi — ከEdom">To My Beloved Yohi</h3>
-
 <div data-en>
 <p>My dear Yohi, as we prepare to begin this new chapter, I thank God for bringing you into my life. I promise to respect you, listen to you, stand beside you through difficult seasons, and build a home founded on faith, patience, forgiveness, and understanding.</p>
 <p>I cannot promise that every day will be easy, but I promise to keep learning, to correct my mistakes, and to support you. May our home be filled with peace, prayer, kindness, and God's blessings.</p>
 </div>
-
 <div data-am>
 <p>ውዷ ዮሂዬ፣ የሕይወቴ ውድ ሰው፣</p>
 <p>ዛሬ ስለአንቺ ሳስብ በልቤ ውስጥ የምስጋና ቃላት ብዙ ይፈሳሉ። አንቺን ማግኘቴ በራሴ የፈጠርኩት እድል ሳይሆን እግዚአብሔር በሕይወቴ ውስጥ ያደረገው በረከት እንደሆነ አምናለሁ።</p>
@@ -324,13 +327,11 @@ body{background:white;color:black}
 <article class="message-card">
 <span class="message-number">02</span>
 <h3 data-en="To Yohi's Family" data-am="ለውድ የYohi ቤተሰቦች — ከEdom">To Yohi's Family</h3>
-
 <div data-en>
 <p>To Yohi's beloved family, I express my sincere gratitude and respect. Thank you for the love, care, guidance, and values you have given her throughout her life.</p>
 <p>I understand that marriage is not only the joining of two people, but also the joining of families. I promise to honor Yohi, respect her family, and do my part to build a peaceful relationship between our families.</p>
 <p>May God bless your home with health, unity, peace, and lasting joy.</p>
 </div>
-
 <div data-am>
 <p>ውድና ክቡራን የዮሂ ቤተሰቦች፣</p>
 <p>በዚህ ልዩ ቀን በመጀመሪያ ለእናንተ ያለኝን ከልብ የመነጨ አክብሮትና ምስጋና ለመግለጽ እወዳለሁ።</p>
@@ -350,13 +351,11 @@ body{background:white;color:black}
 <article class="message-card">
 <span class="message-number">03</span>
 <h3 data-en="To Our Wedding Guests" data-am="ለክቡራን እንግዶቻችን — ከEdom & Yohi">To Our Wedding Guests</h3>
-
 <div data-en>
 <p>Dear family members, relatives, friends, and honored guests, thank you for being part of this special chapter in our lives. Your presence, prayers, encouragement, and good wishes mean a great deal to us.</p>
 <p>Thank you for taking the time to stand with us, celebrate with us, and offer your blessings as we begin our married life.</p>
 <p>May God bless each of you and your families with peace, good health, strength, and happiness. Welcome, and thank you for celebrating this day with us.</p>
 </div>
-
 <div data-am>
 <p>ውድ እንግዶቻችን፣ የተከበራችሁ ቤተሰቦች፣ ወዳጆችና የሕይወታችን አጋሮች፣</p>
 <p>ወደ ልዩ ቀናችን በደስታ በመጡ ጊዜያችሁን ሰጥታችሁ ከእኛ ጋር ለመሆን ስለመረጣችሁ ከልባችን እናመሰግናለን።</p>
@@ -488,6 +487,7 @@ body{background:white;color:black}
 <div class="lightbox" id="lightbox">
 <button class="lightbox-close" id="lightbox-close" aria-label="Close">×</button>
 <img id="lightbox-image" src="" alt="Wedding gallery image">
+<video id="lightbox-video" controls playsinline preload="metadata" hidden></video>
 </div>
 
 <script>
@@ -717,13 +717,82 @@ $('#rsvp-form').addEventListener('submit',async event=>{
 
 let allMedia=[];
 
-function safeImageUrl(url){
+/* Accept safe HTTP and HTTPS media URLs */
+function safeMediaUrl(url){
+ if(typeof url!=='string'||!url.trim())return '';
  try{
   const parsed=new URL(url,window.location.origin);
   return['http:','https:'].includes(parsed.protocol)?parsed.href:'';
  }catch{
-  return'';
+  return '';
  }
+}
+
+/* Identify image or video using the fields commonly returned by media APIs */
+function getMediaType(item){
+ const declaredType=String(
+  item.type||
+  item.resource_type||
+  item.mime_type||
+  item.mimetype||
+  item.content_type||
+  ''
+ ).toLowerCase();
+
+ const format=String(item.format||'').toLowerCase();
+ const url=String(item.url||item.secure_url||item.src||'').toLowerCase();
+
+ if(
+  declaredType==='video'||
+  declaredType.startsWith('video/')||
+  declaredType==='raw'&&/\.(mp4|webm|mov|m4v|ogv)(\?|$)/i.test(url)
+ ){
+  return 'video';
+ }
+
+ if(
+  declaredType==='image'||
+  declaredType.startsWith('image/')||
+  ['jpg','jpeg','png','gif','webp','avif'].includes(format)
+ ){
+  return 'image';
+ }
+
+ if(/\.(mp4|webm|mov|m4v|ogv)(\?|$)/i.test(url)){
+  return 'video';
+ }
+
+ if(/\.(jpg|jpeg|png|gif|webp|avif)(\?|$)/i.test(url)){
+  return 'image';
+ }
+
+ return declaredType?'unknown':'image';
+}
+
+function getMediaUrl(item){
+ return safeMediaUrl(
+  item.url||
+  item.secure_url||
+  item.src||
+  item.media_url||
+  item.file_url||
+  ''
+ );
+}
+
+function getMediaCategory(item){
+ return String(
+  item.category_slug||
+  item.category||
+  item.category_name||
+  item.categoryName||
+  item.folder||
+  ''
+ );
+}
+
+function getMediaCaption(item){
+ return String(item.caption||item.title||item.name||'');
 }
 
 async function loadGallery(){
@@ -735,19 +804,27 @@ async function loadGallery(){
   if(!response.ok)throw new Error('Gallery unavailable');
 
   const result=await response.json();
-  allMedia=Array.isArray(result)?result:result.media||[];
+  allMedia=Array.isArray(result)?result:
+   Array.isArray(result.media)?result.media:
+   Array.isArray(result.items)?result.items:[];
 
   const categoriesResponse=await fetch('/api/categories');
 
   if(categoriesResponse.ok){
    const categoryResult=await categoriesResponse.json();
-   const categories=Array.isArray(categoryResult)?categoryResult:categoryResult.categories||[];
+   const categories=Array.isArray(categoryResult)?categoryResult:
+    Array.isArray(categoryResult.categories)?categoryResult.categories:[];
 
    categories.forEach(category=>{
+    const slug=String(category.slug||category.name||'').trim();
+    if(!slug)return;
+
+    if(filters.querySelector(`[data-category="${CSS.escape(slug)}"]`))return;
+
     const button=document.createElement('button');
     button.type='button';
     button.className='filter-btn';
-    button.dataset.category=category.slug||category.name;
+    button.dataset.category=slug;
     button.textContent=category.name||category.slug;
     filters.append(button);
    });
@@ -755,8 +832,39 @@ async function loadGallery(){
 
   renderGallery('all');
  }catch(error){
+  console.error('Gallery loading error:',error);
   grid.textContent='Gallery is temporarily unavailable.';
  }
+}
+
+function openImageLightbox(url){
+ const lightbox=$('#lightbox');
+ const image=$('#lightbox-image');
+ const video=$('#lightbox-video');
+
+ video.pause();
+ video.removeAttribute('src');
+ video.load();
+ video.hidden=true;
+
+ image.hidden=false;
+ image.src=url;
+ lightbox.classList.add('open');
+}
+
+function openVideoLightbox(url){
+ const lightbox=$('#lightbox');
+ const image=$('#lightbox-image');
+ const video=$('#lightbox-video');
+
+ image.removeAttribute('src');
+ image.hidden=true;
+
+ video.hidden=false;
+ video.src=url;
+ video.load();
+
+ lightbox.classList.add('open');
 }
 
 function renderGallery(category){
@@ -764,38 +872,70 @@ function renderGallery(category){
  grid.replaceChildren();
 
  const media=allMedia.filter(item=>{
-  const isImage=!item.type||item.type==='image';
-  const matches=category==='all'||item.category===category||item.category_slug===category;
-  return isImage&&matches;
+  const type=getMediaType(item);
+  const isSupported=type==='image'||type==='video';
+
+  const itemCategory=getMediaCategory(item);
+  const matches=category==='all'||
+   itemCategory===category||
+   item.category===category||
+   item.category_slug===category||
+   item.category_name===category;
+
+  return isSupported&&matches;
  });
 
  if(!media.length){
-  grid.textContent='No photos available yet.';
+  const empty=document.createElement('p');
+  empty.className='gallery-loading';
+  empty.textContent='No photos or videos available yet.';
+  grid.append(empty);
   return;
  }
 
  media.forEach(item=>{
-  const url=safeImageUrl(item.url);
+  const url=getMediaUrl(item);
   if(!url)return;
 
-  const wrapper=document.createElement('button');
-  wrapper.type='button';
+  const type=getMediaType(item);
+  const caption=getMediaCaption(item);
+
+  const wrapper=document.createElement('div');
   wrapper.className='gallery-item';
-  wrapper.style.border='0';
-  wrapper.style.padding='0';
-  wrapper.setAttribute('aria-label',item.caption||'Open photo');
 
-  const img=document.createElement('img');
-  img.src=url;
-  img.alt=item.caption||'Edom and Yohi wedding photo';
-  img.loading='lazy';
+  if(type==='video'){
+   const video=document.createElement('video');
+   video.src=url;
+   video.controls=true;
+   video.playsInline=true;
+   video.preload='metadata';
+   video.setAttribute('aria-label',caption||'Wedding video');
 
-  wrapper.append(img);
+   video.addEventListener('error',()=>{
+    console.error('Video could not be loaded:',url);
+   });
 
-  wrapper.addEventListener('click',()=>{
-   $('#lightbox-image').src=url;
-   $('#lightbox').classList.add('open');
-  });
+   wrapper.append(video);
+  }else{
+   const img=document.createElement('img');
+   img.src=url;
+   img.alt=caption||'Edom and Yohi wedding photo';
+   img.loading='lazy';
+
+   img.addEventListener('click',()=>{
+    openImageLightbox(url);
+   });
+
+   img.style.cursor='pointer';
+   wrapper.append(img);
+  }
+
+  if(caption){
+   const captionElement=document.createElement('p');
+   captionElement.className='gallery-caption';
+   captionElement.textContent=caption;
+   wrapper.append(captionElement);
+  }
 
   grid.append(wrapper);
  });
@@ -810,15 +950,33 @@ $('#filters').addEventListener('click',event=>{
  renderGallery(button.dataset.category);
 });
 
-$('#lightbox-close').addEventListener('click',()=>{
- $('#lightbox').classList.remove('open');
- $('#lightbox-image').src='';
-});
+function closeLightbox(){
+ const lightbox=$('#lightbox');
+ const image=$('#lightbox-image');
+ const video=$('#lightbox-video');
+
+ video.pause();
+ video.removeAttribute('src');
+ video.load();
+ video.hidden=true;
+
+ image.removeAttribute('src');
+ image.hidden=false;
+
+ lightbox.classList.remove('open');
+}
+
+$('#lightbox-close').addEventListener('click',closeLightbox);
 
 $('#lightbox').addEventListener('click',event=>{
  if(event.target.id==='lightbox'){
-  $('#lightbox').classList.remove('open');
-  $('#lightbox-image').src='';
+  closeLightbox();
+ }
+});
+
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){
+  closeLightbox();
  }
 });
 
