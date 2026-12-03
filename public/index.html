@@ -20,7 +20,7 @@
     --am: "Noto Serif Ethiopic", "Playfair Display", serif;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
   body {
     min-height: 100vh;
     background: var(--black);
@@ -28,7 +28,7 @@
     font-family: var(--am);
     padding: env(safe-area-inset-top, 0px) 12px env(safe-area-inset-bottom, 0px);
   }
-  button, input, textarea, select { font: inherit; }
+  button, input, textarea { font: inherit; }
   .toolbar { display: flex; gap: 8px; justify-content: center; padding: 14px 0; }
   .toolbar button, .btn {
     font-size: 14px; cursor: pointer;
@@ -68,15 +68,13 @@
   .details .value { font-weight: 700; font-size: 20px; }
 
   .photo {
-    width: 100%; aspect-ratio: 4 / 3; margin: 24px 0 6px;
-    background: #1a1a1a center / cover no-repeat;
-    border: 1px dashed var(--gold);
+    position: relative; width: 100%; aspect-ratio: 4 / 3; margin: 24px 0 6px;
+    background: #1a1a1a; border: 1px dashed var(--gold); overflow: hidden;
     display: flex; align-items: center; justify-content: center;
-    color: var(--gold); font-size: 14px; overflow: hidden;
   }
-  .photo.has-image span { display: none; }
-  .upload { margin-top: 10px; font-size: 13px; color: var(--gold); display: block; }
-  .upload input { max-width: 100%; color: var(--gold); margin-top: 6px; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .photo .placeholder { color: var(--gold); font-size: 14px; padding: 12px; text-align: center; }
+  .photo-caption { font-size: 13px; color: var(--gold-dim); margin: 8px 0 0; min-height: 18px; }
 
   .qr-wrap { margin-top: 26px; }
   #qrBox { min-height: 176px; display: flex; align-items: center; justify-content: center; }
@@ -84,18 +82,15 @@
     width: 160px; height: 160px; background: #fff; padding: 6px; border-radius: 4px;
     image-rendering: pixelated;
   }
-  #qrBox a { word-break: break-all; font-size: 13px; }
+  #qrBox a { word-break: break-all; font-size: 13px; color: var(--gold); }
   .qr-note { font-size: 13px; color: var(--gold-dim); margin: 8px 0 12px; }
   .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 
   /* ---------- Promise + signature ---------- */
   .promise {
     max-width: 560px; margin: 0 auto 24px;
-    background: var(--panel-2);
-    border: 1px solid var(--gold);
-    border-radius: 6px;
-    padding: 28px 22px;
-    text-align: center;
+    background: var(--panel-2); border: 1px solid var(--gold); border-radius: 6px;
+    padding: 28px 22px; text-align: center;
   }
   .promise h2 {
     font-family: var(--serif); font-size: 24px; letter-spacing: .04em;
@@ -129,7 +124,6 @@
     background: transparent; color: var(--gold-dim); border: 1px solid var(--gold-dim);
     border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer;
   }
-
   .save-btn {
     width: 100%; margin-top: 16px; padding: 12px; font-size: 16px; font-weight: 700;
     background: var(--gold); color: var(--black); border: 1px solid var(--gold);
@@ -139,29 +133,24 @@
   .status.err { color: #ff8a80; }
   .status.ok { color: var(--gold); }
 
-  /* ---------- Approved signatures ---------- */
+  /* ---------- Approved messages ---------- */
   .signed-title {
     font-family: var(--serif); font-size: 20px; color: var(--gold);
     text-align: center; margin: 26px 0 14px;
   }
-  .signed-grid {
-    max-width: 560px; margin: 0 auto 40px;
-    display: grid; gap: 14px; grid-template-columns: 1fr;
-  }
+  .signed-grid { max-width: 560px; margin: 0 auto 40px; display: grid; gap: 14px; }
   .sig-card {
     background: var(--panel); border: 1px solid var(--gold-dim); border-radius: 6px;
     padding: 14px; text-align: center;
   }
   .sig-card img {
-    width: 100%; max-width: 360px; height: auto; background: transparent;
-    display: block; margin: 0 auto;
+    width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto;
+    background: transparent;
   }
   .sig-card .who { font-family: var(--serif); font-size: 17px; color: var(--gold); margin: 8px 0 2px; }
   .sig-card .when { font-size: 12px; color: var(--gold-dim); margin: 0; }
-  .sig-card .msg { font-size: 14px; color: var(--gold-soft); margin: 8px 0 0; white-space: pre-wrap; }
+  .sig-card .msg { font-size: 14px; color: var(--gold-soft); margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; }
   .empty-note { text-align: center; font-size: 14px; color: var(--gold-dim); margin: 0 0 30px; }
-
-  .hidden { display: none !important; }
 
   /* ---------- 24 x 36 inch signboard (print only) ---------- */
   .sign { display: none; }
@@ -205,11 +194,10 @@
     <p class="value" data-en="Hawassa Apostolic Church, Ethiopia" data-am="ሀዋሳ አፖስቶሊክ ቤተ ክርስቲያን፣ ኢትዮጵያ">ሀዋሳ አፖስቶሊክ ቤተ ክርስቲያን፣ ኢትዮጵያ</p>
   </div>
 
-  <div class="photo" id="photo"><span data-en="Couple photo goes here" data-am="የጥንዶች ፎቶ እዚህ ይገባል">የጥንዶች ፎቶ እዚህ ይገባል</span></div>
-  <label class="upload">
-    <span data-en="Add couple photo:" data-am="የጥንዶች ፎቶ ጨምር:">የጥንዶች ፎቶ ጨምር:</span>
-    <input type="file" id="photoInput" accept="image/*">
-  </label>
+  <div class="photo" id="photo">
+    <span class="placeholder" data-en="Couple photo coming soon" data-am="የጥንዶች ፎቶ በቅርቡ ይታያል">የጥንዶች ፎቶ በቅርቡ ይታያል</span>
+  </div>
+  <p class="photo-caption" id="photoCaption"></p>
 
   <div class="qr-wrap">
     <div id="qrBox"></div>
@@ -250,7 +238,7 @@
 
 <h2 class="signed-title" data-en="Signed promises" data-am="የተፈረሙ ቃል ኪዳኖች">የተፈረሙ ቃል ኪዳኖች</h2>
 <div class="signed-grid" id="signedList"></div>
-<p class="empty-note" id="signedEmpty" hidden data-en="No approved signatures yet." data-am="እስካሁን የጸደቀ ፊርማ የለም።">እስካሁን የጸደቀ ፊርማ የለም።</p>
+<p class="empty-note" id="signedEmpty" hidden data-en="No approved messages yet." data-am="እስካሁን የጸደቀ መልዕክት የለም።">እስካሁን የጸደቀ መልዕክት የለም።</p>
 
 <!-- ============ PRINT SIGNBOARD (print only) ============ -->
 <section class="sign" aria-hidden="true">
@@ -279,22 +267,24 @@
     en: {
       nameReq: "Please enter your full name.",
       sigReq: "Please sign before saving.",
-      saved: "Thank you! Your signature will appear here after it is approved.",
-      duplicate: "This signature was already sent.",
+      saved: "Thank you! Your message will appear here after it is approved.",
+      duplicate: "This message was already sent.",
       rate: "Too many attempts. Please wait a few minutes and try again.",
       generic: "Could not save. Please try again.",
-      loadFail: "Could not load signatures right now.",
+      loadFail: "Could not load messages right now.",
       clearDone: "Signature cleared.",
+      photoAlt: "Couple photo",
     },
     am: {
       nameReq: "እባክዎ ሙሉ ስምዎን ያስገቡ።",
       sigReq: "ከማስቀመጥዎ በፊት ይፈርሙ።",
-      saved: "አመሰግናለሁ! ፊርማዎ ከተፈቀደ በኋላ እዚህ ይታያል።",
-      duplicate: "ይህ ፊርማ ቀደም ብሎ ተልኳል።",
+      saved: "አመሰግናለሁ! መልዕክትዎ ከተፈቀደ በኋላ እዚህ ይታያል።",
+      duplicate: "ይህ መልዕክት ቀደም ብሎ ተልኳል።",
       rate: "ብዙ ሙከራዎች ተደርገዋል። ጥቂት ደቂቃ ቆይተው እንደገና ይሞክሩ።",
       generic: "ማስቀመጥ አልተሳካም። እንደገና ይሞክሩ።",
-      loadFail: "ፊርማዎችን ለመጫን አልተቻለም።",
+      loadFail: "መልዕክቶችን ለመጫን አልተቻለም።",
       clearDone: "ፊርማው ተደምስሷል።",
+      photoAlt: "የጥንዶች ፎቶ",
     },
   };
   const ERR_CODE = {
@@ -340,7 +330,6 @@
       const a = document.createElement("a");
       a.href = INVITE_URL;
       a.textContent = INVITE_URL;
-      a.style.color = "#FFD600";
       box.appendChild(a);
     };
   }
@@ -360,6 +349,35 @@
   });
   document.getElementById("printBtn").addEventListener("click", () => window.print());
 
+  /* ===================== FEATURED PHOTO (from database) ===================== */
+  async function loadFeaturedPhoto() {
+    const box = document.getElementById("photo");
+    const caption = document.getElementById("photoCaption");
+    try {
+      const res = await fetch("/api/media", { credentials: "same-origin" });
+      if (!res.ok) throw new Error("load");
+      const items = await res.json();
+      const images = items.filter(m => m.type === "image");
+      const pick = images.find(m => m.is_featured) || images[0];
+
+      box.querySelectorAll("img").forEach(n => n.remove());
+      if (!pick) {
+        box.querySelector(".placeholder").hidden = false;
+        caption.textContent = "";
+        return;
+      }
+      const img = document.createElement("img");
+      img.src = pick.url;
+      img.alt = T[lang].photoAlt;
+      img.loading = "lazy";
+      box.appendChild(img);
+      box.querySelector(".placeholder").hidden = true;
+      caption.textContent = (lang === "am" ? pick.caption_am : pick.caption_en) || "";
+    } catch (e) {
+      caption.textContent = "";
+    }
+  }
+
   /* ===================== LANGUAGE SWITCH ===================== */
   function setLang(next) {
     lang = next === "en" ? "en" : "am";
@@ -370,24 +388,12 @@
     document.getElementById("btn-en").setAttribute("aria-pressed", String(lang === "en"));
     document.getElementById("btn-am").setAttribute("aria-pressed", String(lang === "am"));
     updateToday();
-    loadSignatures();
+    loadApproved();
+    loadFeaturedPhoto();
     try { localStorage.setItem("invite-lang", lang); } catch (e) {}
   }
   document.getElementById("btn-en").addEventListener("click", () => setLang("en"));
   document.getElementById("btn-am").addEventListener("click", () => setLang("am"));
-
-  /* ===================== PHOTO PREVIEW ===================== */
-  document.getElementById("photoInput").addEventListener("change", e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const photo = document.getElementById("photo");
-      photo.style.backgroundImage = `url("${reader.result}")`;
-      photo.classList.add("has-image");
-    };
-    reader.readAsDataURL(file);
-  });
 
   /* ===================== DATE ===================== */
   function formatDate(d) {
@@ -493,7 +499,7 @@
   window.addEventListener("resize", fitSignatureCanvas);
   fitSignatureCanvas();
 
-  /* ===================== SAVE SIGNATURE ===================== */
+  /* ===================== SAVE MESSAGE / SIGNATURE ===================== */
   const sigStatus = document.getElementById("sigStatus");
   function setStatus(text, type) {
     sigStatus.textContent = text;
@@ -504,7 +510,7 @@
     const name = document.getElementById("sigName").value.trim();
     const message = document.getElementById("sigMessage").value.trim();
     if (name.length < 2) return setStatus(T[lang].nameReq, "err");
-    if (!hasInk) return setStatus(T[lang].sigReq, "err");
+    if (!hasInk && !message) return setStatus(T[lang].sigReq, "err");
 
     const btn = document.getElementById("sigSave");
     btn.disabled = true;
@@ -519,7 +525,7 @@
           name,
           language: lang,
           message: message || null,
-          signature: exportSignaturePng(),
+          signature: hasInk ? exportSignaturePng() : null,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -538,27 +544,32 @@
     }
   });
 
-  /* ===================== APPROVED SIGNATURES ===================== */
-  async function loadSignatures() {
+  /* ===================== APPROVED MESSAGES (from database) ===================== */
+  async function loadApproved() {
     const list = document.getElementById("signedList");
     const empty = document.getElementById("signedEmpty");
     try {
       const res = await fetch("/api/wishes", { credentials: "same-origin" });
       if (!res.ok) throw new Error("load");
-      const rows = (await res.json()).filter(w => w.signature_url);
+      const rows = await res.json();
 
       list.innerHTML = "";
       empty.hidden = rows.length > 0;
+      empty.textContent = T[lang] ? (lang === "am"
+        ? "እስካሁን የጸደቀ መልዕክት የለም።"
+        : "No approved messages yet.") : "";
 
       for (const w of rows) {
         const card = document.createElement("article");
         card.className = "sig-card";
 
-        const img = document.createElement("img");
-        img.src = w.signature_url;
-        img.alt = "Signature of " + w.name;
-        img.loading = "lazy";
-        card.appendChild(img);
+        if (w.signature_url) {
+          const img = document.createElement("img");
+          img.src = w.signature_url;
+          img.alt = "Signature of " + w.name;
+          img.loading = "lazy";
+          card.appendChild(img);
+        }
 
         const who = document.createElement("p");
         who.className = "who";
