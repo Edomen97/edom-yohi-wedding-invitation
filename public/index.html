@@ -19,6 +19,7 @@
     --serif: "Playfair Display", "Noto Serif Ethiopic", Georgia, serif;
     --am: "Noto Serif Ethiopic", "Playfair Display", serif;
   }
+  [hidden] { display: none !important; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; overflow-x: hidden; }
   body {
@@ -76,6 +77,24 @@
   .photo .placeholder { color: var(--gold); font-size: 14px; padding: 12px; text-align: center; }
   .photo-caption { font-size: 13px; color: var(--gold-dim); margin: 8px 0 0; min-height: 18px; }
 
+  .photo-admin {
+    display: grid; gap: 8px; text-align: left; margin-top: 14px;
+    background: var(--panel-2); border: 1px solid var(--gold-dim); border-radius: 6px; padding: 14px;
+  }
+  .photo-admin label { font-size: 14px; color: var(--gold); }
+  .photo-admin input[type="file"] { color: var(--gold); font-size: 13px; }
+  .photo-admin input[type="text"] {
+    width: 100%; padding: 9px 10px; border-radius: 6px;
+    background: var(--black); color: var(--gold); border: 1px solid var(--gold-dim);
+  }
+  .photo-admin button {
+    width: 100%; padding: 11px; font-size: 15px; font-weight: 700;
+    background: var(--gold); color: var(--black); border: 1px solid var(--gold);
+    border-radius: 999px; cursor: pointer;
+  }
+  .admin-link { font-size: 13px; color: var(--gold-dim); text-align: center; margin: 12px 0 0; }
+  .admin-link a { color: var(--gold); }
+
   .qr-wrap { margin-top: 26px; }
   #qrBox { min-height: 176px; display: flex; align-items: center; justify-content: center; }
   #qrBox img {
@@ -129,7 +148,7 @@
     background: var(--gold); color: var(--black); border: 1px solid var(--gold);
     border-radius: 999px; cursor: pointer;
   }
-  .status { min-height: 22px; font-size: 14px; margin: 12px 0 0; line-height: 1.5; }
+  .status { min-height: 22px; font-size: 14px; margin: 12px 0 0; line-height: 1.5; word-break: break-word; }
   .status.err { color: #ff8a80; }
   .status.ok { color: var(--gold); }
 
@@ -199,6 +218,21 @@
   </div>
   <p class="photo-caption" id="photoCaption"></p>
 
+  <!-- Visible only when the admin is logged in -->
+  <div class="photo-admin" id="photoAdmin" hidden>
+    <label for="photoFile" data-en="Choose couple photo" data-am="የጥንዶች ፎቶ ይምረጡ">የጥንዶች ፎቶ ይምረጡ</label>
+    <input type="file" id="photoFile" accept="image/*">
+    <input type="text" id="photoCapEn" maxlength="200" placeholder="Caption (English)">
+    <input type="text" id="photoCapAm" maxlength="200" placeholder="ጽሑፍ (አማርኛ)">
+    <button type="button" id="photoUpload" data-en="Upload and show on invitation" data-am="ፎቶውን ጫን እና በግብዣው ላይ አሳይ">ፎቶውን ጫን እና በግብዣው ላይ አሳይ</button>
+    <p class="status" id="photoStatus" role="status"></p>
+  </div>
+
+  <!-- Visible only when the admin is NOT logged in -->
+  <p class="admin-link" id="adminLink" hidden>
+    <a href="/admin" data-en="Add photos (admin login)" data-am="ፎቶ ለመጨመር (አድሚን ይግቡ)">ፎቶ ለመጨመር (አድሚን ይግቡ)</a>
+  </p>
+
   <div class="qr-wrap">
     <div id="qrBox"></div>
     <p class="qr-note" data-en="Scan to view this invitation" data-am="ግብዣውን ለማየት ስካን ያድርጉ">ግብዣውን ለማየት ስካን ያድርጉ</p>
@@ -211,7 +245,7 @@
 
 <!-- ============ PROMISE + DIGITAL SIGNATURE ============ -->
 <section class="promise" id="promise" aria-labelledby="promiseTitle">
-  <h2 id="promiseTitle" data-en="A PROMISE FROM EDOM TO YOHI" data-am="ከኤዶም ወደ ዮሂ የተሰጠ ቃል">A PROMISE FROM EDOM TO YOHI</h2>
+  <h2 id="promiseTitle" data-en="A PROMISE FROM EDOM TO YOHI" data-am="ከኤዶም ወደ ዮሂ የተሰጠ ቃል">ከኤዶም ወደ ዮሂ የተሰጠ ቃል</h2>
   <p class="lead" data-en="Sign below to witness this promise of love, faith, and a lifetime together."
      data-am="ለዚህ የፍቅርና የእምነት ቃል ኪዳን ምስክር ለመሆን ከታች ይፈርሙ።">ለዚህ የፍቅርና የእምነት ቃል ኪዳን ምስክር ለመሆን ከታች ይፈርሙ።</p>
   <p class="date"><span data-en="Date of signing:" data-am="የፊርማ ቀን:">የፊርማ ቀን:</span> <span id="todayDate"></span></p>
@@ -238,7 +272,7 @@
 
 <h2 class="signed-title" data-en="Signed promises" data-am="የተፈረሙ ቃል ኪዳኖች">የተፈረሙ ቃል ኪዳኖች</h2>
 <div class="signed-grid" id="signedList"></div>
-<p class="empty-note" id="signedEmpty" hidden data-en="No approved messages yet." data-am="እስካሁን የጸደቀ መልዕክት የለም።">እስካሁን የጸደቀ መልዕክት የለም።</p>
+<p class="empty-note" id="signedEmpty" hidden>እስካሁን የጸደቀ መልዕክት የለም።</p>
 
 <!-- ============ PRINT SIGNBOARD (print only) ============ -->
 <section class="sign" aria-hidden="true">
@@ -265,34 +299,75 @@
 
   const T = {
     en: {
-      nameReq: "Please enter your full name.",
-      sigReq: "Please sign before saving.",
       saved: "Thank you! Your message will appear here after it is approved.",
-      duplicate: "This message was already sent.",
-      rate: "Too many attempts. Please wait a few minutes and try again.",
-      generic: "Could not save. Please try again.",
-      loadFail: "Could not load messages right now.",
       clearDone: "Signature cleared.",
       photoAlt: "Couple photo",
+      pickPhoto: "Please choose a photo first.",
+      notImage: "Please choose an image file.",
+      tooBig: "The photo is too large (max 10 MB).",
+      uploading: "Uploading… please wait.",
+      uploaded: "Photo saved and shown on the invitation.",
+      uploadFail: "Upload failed. Make sure you are logged in as admin, then try again.",
+      loadFail: "Could not load messages right now.",
+      noneApproved: "No approved messages yet.",
+      nameReq: "Please enter your full name.",
+      sending: "Sending…",
     },
     am: {
-      nameReq: "እባክዎ ሙሉ ስምዎን ያስገቡ።",
-      sigReq: "ከማስቀመጥዎ በፊት ይፈርሙ።",
       saved: "አመሰግናለሁ! መልዕክትዎ ከተፈቀደ በኋላ እዚህ ይታያል።",
-      duplicate: "ይህ መልዕክት ቀደም ብሎ ተልኳል።",
-      rate: "ብዙ ሙከራዎች ተደርገዋል። ጥቂት ደቂቃ ቆይተው እንደገና ይሞክሩ።",
-      generic: "ማስቀመጥ አልተሳካም። እንደገና ይሞክሩ።",
-      loadFail: "መልዕክቶችን ለመጫን አልተቻለም።",
       clearDone: "ፊርማው ተደምስሷል።",
       photoAlt: "የጥንዶች ፎቶ",
+      pickPhoto: "መጀመሪያ ፎቶ ይምረጡ።",
+      notImage: "እባክዎ የምስል ፋይል ይምረጡ።",
+      tooBig: "ፎቶው በጣም ትልቅ ነው (ከ10 MB በታች ይሁን)።",
+      uploading: "በመጫን ላይ… እባክዎ ይጠብቁ።",
+      uploaded: "ፎቶው ተቀምጧል እና በግብዣው ላይ ይታያል።",
+      uploadFail: "መጫን አልተሳካም። በአድሚን ገብተው እንደገና ይሞክሩ።",
+      loadFail: "መልዕክቶችን ለመጫን አልተቻለም።",
+      noneApproved: "እስካሁን የጸደቀ መልዕክት የለም።",
+      nameReq: "እባክዎ ሙሉ ስምዎን ያስገቡ።",
+      sending: "በመላክ ላይ…",
     },
   };
-  const ERR_CODE = {
-    name_required: "nameReq",
-    wish_or_signature_required: "sigReq",
-    duplicate: "duplicate",
-    rate_limited: "rate",
+
+  // Every error code the server can return, in both languages.
+  const ERR = {
+    en: {
+      name_required: "Please enter your full name.",
+      wish_or_signature_required: "Please write a message or sign before saving.",
+      signature_invalid: "The signature is not valid. Please sign again.",
+      duplicate: "This message was already sent.",
+      rate_limited: "Too many attempts. Please wait a few minutes and try again.",
+      turnstile_failed: "Security check failed. Refresh the page and try again.",
+      storage_unavailable: "Signature storage is not configured yet. Please tell the admin.",
+      server_error: "Something went wrong on the server. Please try again shortly.",
+      bad_json: "The data sent was not valid.",
+      payload_too_large: "The signature or message is too large.",
+      network: "No connection. Check your internet and try again.",
+      default: "Could not save. Please try again.",
+    },
+    am: {
+      name_required: "እባክዎ ሙሉ ስምዎን ያስገቡ።",
+      wish_or_signature_required: "ከማስቀመጥዎ በፊት መልዕክት ይጻፉ ወይም ይፈርሙ።",
+      signature_invalid: "ፊርማው ትክክል አይደለም። እንደገና ይፈርሙ።",
+      duplicate: "ይህ መልዕክት ቀደም ብሎ ተልኳል።",
+      rate_limited: "ብዙ ሙከራዎች ተደርገዋል። ጥቂት ደቂቃ ቆይተው እንደገና ይሞክሩ።",
+      turnstile_failed: "የደህንነት ማረጋገጫው አልተሳካም። ገጹን አድሰው ይሞክሩ።",
+      storage_unavailable: "የፊርማ ማከማቻ ገና አልተዋቀረም። ለአድሚኑ ይንገሩ።",
+      server_error: "ሰርቨሩ ላይ ስህተት ተፈጥሯል። ጥቂት ቆይተው ይሞክሩ።",
+      bad_json: "የተላከው መረጃ ትክክል አይደለም።",
+      payload_too_large: "ፊርማው ወይም መልዕክቱ በጣም ትልቅ ነው።",
+      network: "ኢንተርኔት የለም። ግንኙነቱን ፈትሸው እንደገና ይሞክሩ።",
+      default: "ማስቀመጥ አልተሳካም። እንደገና ይሞክሩ።",
+    },
   };
+
+  class ApiError extends Error {
+    constructor(code, status) {
+      super(code || "http_" + status);
+      this.code = code || "http_" + status;
+    }
+  }
 
   /* ===================== QR CODE ===================== */
   const INVITE_URL = window.location.href.split("#")[0];
@@ -349,7 +424,30 @@
   });
   document.getElementById("printBtn").addEventListener("click", () => window.print());
 
+  /* ===================== ADMIN CHECK ===================== */
+  let isAdmin = false;
+  async function checkAdmin() {
+    try {
+      const res = await fetch("/api/admin/me", { credentials: "same-origin" });
+      isAdmin = res.ok;
+    } catch (e) {
+      isAdmin = false;
+    }
+    document.getElementById("photoAdmin").hidden = !isAdmin;
+    document.getElementById("adminLink").hidden = isAdmin;
+  }
+
   /* ===================== FEATURED PHOTO (from database) ===================== */
+  function setPhoto(src, alt) {
+    const box = document.getElementById("photo");
+    box.querySelectorAll("img").forEach(n => n.remove());
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = alt;
+    box.appendChild(img);
+    box.querySelector(".placeholder").hidden = true;
+  }
+
   async function loadFeaturedPhoto() {
     const box = document.getElementById("photo");
     const caption = document.getElementById("photoCaption");
@@ -360,23 +458,75 @@
       const images = items.filter(m => m.type === "image");
       const pick = images.find(m => m.is_featured) || images[0];
 
-      box.querySelectorAll("img").forEach(n => n.remove());
       if (!pick) {
+        box.querySelectorAll("img").forEach(n => n.remove());
         box.querySelector(".placeholder").hidden = false;
         caption.textContent = "";
         return;
       }
-      const img = document.createElement("img");
-      img.src = pick.url;
-      img.alt = T[lang].photoAlt;
-      img.loading = "lazy";
-      box.appendChild(img);
-      box.querySelector(".placeholder").hidden = true;
+      setPhoto(pick.url, T[lang].photoAlt);
       caption.textContent = (lang === "am" ? pick.caption_am : pick.caption_en) || "";
     } catch (e) {
       caption.textContent = "";
     }
   }
+
+  /* ===================== ADMIN PHOTO UPLOAD ===================== */
+  const photoStatus = document.getElementById("photoStatus");
+  function setPhotoStatus(text, type) {
+    photoStatus.textContent = text;
+    photoStatus.className = "status " + (type || "");
+  }
+
+  document.getElementById("photoFile").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setPhotoStatus(T[lang].notImage, "err");
+      e.target.value = "";
+      return;
+    }
+    setPhoto(URL.createObjectURL(file), T[lang].photoAlt);
+    setPhotoStatus("", "");
+  });
+
+  document.getElementById("photoUpload").addEventListener("click", async () => {
+    const input = document.getElementById("photoFile");
+    const btn = document.getElementById("photoUpload");
+    const file = input.files[0];
+    if (!file) return setPhotoStatus(T[lang].pickPhoto, "err");
+    if (!file.type.startsWith("image/")) return setPhotoStatus(T[lang].notImage, "err");
+    if (file.size > 10 * 1024 * 1024) return setPhotoStatus(T[lang].tooBig, "err");
+
+    btn.disabled = true;
+    setPhotoStatus(T[lang].uploading, "");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("category", "general");
+      fd.append("caption_en", document.getElementById("photoCapEn").value.trim());
+      fd.append("caption_am", document.getElementById("photoCapAm").value.trim());
+
+      const res = await fetch("/api/admin/media", { method: "POST", body: fd, credentials: "same-origin" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new ApiError(data.error, res.status);
+
+      const feat = await fetch("/api/admin/media/" + data.id + "/feature", { method: "PATCH", credentials: "same-origin" });
+      if (!feat.ok) throw new ApiError("feature", feat.status);
+
+      input.value = "";
+      document.getElementById("photoCapEn").value = "";
+      document.getElementById("photoCapAm").value = "";
+      setPhotoStatus(T[lang].uploaded, "ok");
+      loadFeaturedPhoto();
+    } catch (err) {
+      const text = ERR[lang][err.code] || T[lang].uploadFail;
+      setPhotoStatus(text + " [" + (err.code || "error") + "]", "err");
+      loadFeaturedPhoto();
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   /* ===================== LANGUAGE SWITCH ===================== */
   function setLang(next) {
@@ -510,35 +660,41 @@
     const name = document.getElementById("sigName").value.trim();
     const message = document.getElementById("sigMessage").value.trim();
     if (name.length < 2) return setStatus(T[lang].nameReq, "err");
-    if (!hasInk && !message) return setStatus(T[lang].sigReq, "err");
+    if (!hasInk && !message) return setStatus(ERR[lang].wish_or_signature_required, "err");
 
     const btn = document.getElementById("sigSave");
     btn.disabled = true;
-    setStatus("…", "");
+    setStatus(T[lang].sending, "");
 
     try {
-      const res = await fetch("/api/wishes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          name,
-          language: lang,
-          message: message || null,
-          signature: hasInk ? exportSignaturePng() : null,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const key = ERR_CODE[data.error] || "generic";
-        throw new Error(T[lang][key] || T[lang].generic);
+      let res;
+      try {
+        res = await fetch("/api/wishes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            name,
+            language: lang,
+            message: message || null,
+            signature: hasInk ? exportSignaturePng() : null,
+          }),
+        });
+      } catch (netErr) {
+        throw new ApiError("network", 0);
       }
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new ApiError(data.error, res.status);
+
       setStatus(T[lang].saved, "ok");
       document.getElementById("sigName").value = "";
       document.getElementById("sigMessage").value = "";
       clearSignature();
+      loadApproved();
     } catch (err) {
-      setStatus(err.message || T[lang].generic, "err");
+      const text = ERR[lang][err.code] || ERR[lang].default;
+      setStatus(text + " [" + (err.code || "error") + "]", "err");
     } finally {
       btn.disabled = false;
     }
@@ -555,9 +711,7 @@
 
       list.innerHTML = "";
       empty.hidden = rows.length > 0;
-      empty.textContent = T[lang] ? (lang === "am"
-        ? "እስካሁን የጸደቀ መልዕክት የለም።"
-        : "No approved messages yet.") : "";
+      empty.textContent = T[lang].noneApproved;
 
       for (const w of rows) {
         const card = document.createElement("article");
@@ -598,6 +752,7 @@
 
   /* ===================== START ===================== */
   buildQr();
+  checkAdmin();
   setLang(lang);
 </script>
 </body>
