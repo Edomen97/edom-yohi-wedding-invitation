@@ -1,759 +1,1018 @@
 <!DOCTYPE html>
-<html lang="am">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EDOM & Yohi — Wedding Invitation</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<style>
-  :root {
-    --black: #000000;
-    --panel: #0d0d0d;
-    --panel-2: #141414;
-    --gold: #FFD600;
-    --gold-dim: #B8A24A;
-    --gold-soft: #F5E9B8;
-    --serif: "Playfair Display", "Noto Serif Ethiopic", Georgia, serif;
-    --am: "Noto Serif Ethiopic", "Playfair Display", serif;
-  }
-  [hidden] { display: none !important; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; overflow-x: hidden; }
-  body {
-    min-height: 100vh;
-    background: var(--black);
-    color: var(--gold);
-    font-family: var(--am);
-    padding: env(safe-area-inset-top, 0px) 12px env(safe-area-inset-bottom, 0px);
-  }
-  button, input, textarea { font: inherit; }
-  .toolbar { display: flex; gap: 8px; justify-content: center; padding: 14px 0; }
-  .toolbar button, .btn {
-    font-size: 14px; cursor: pointer;
-    background: transparent; color: var(--gold);
-    border: 1px solid var(--gold); border-radius: 999px; padding: 8px 16px;
-  }
-  .toolbar button[aria-pressed="true"], .btn.primary {
-    background: var(--gold); color: var(--black); font-weight: 700;
-  }
-  .toolbar button:focus-visible, .btn:focus-visible, input:focus-visible, textarea:focus-visible {
-    outline: 2px solid var(--gold); outline-offset: 3px;
-  }
-  button:disabled { opacity: .5; cursor: default; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="EDOM & YOHI Wedding Invitation">
+  <title>EDOM & YOHI | Wedding Invitation</title>
 
-  /* ---------- Invitation card ---------- */
-  .card {
-    max-width: 560px; margin: 0 auto 24px;
-    background: var(--panel);
-    border: 6px double var(--gold);
-    padding: 40px 28px 32px;
-    text-align: center;
-    position: relative;
-  }
-  .card::before {
-    content: ""; position: absolute; inset: 10px;
-    border: 1px solid var(--gold-dim); pointer-events: none;
-  }
-  .kicker { font-size: 15px; color: var(--gold-dim); margin: 0 0 14px; }
-  .names {
-    font-family: var(--serif); font-size: clamp(44px, 12vw, 64px);
-    line-height: 1.05; margin: 0; color: var(--gold);
-  }
-  .names .amp { font-style: italic; font-weight: 400; }
-  .rule { width: 120px; height: 2px; background: var(--gold); margin: 22px auto; }
-  .details p { margin: 6px 0; font-size: 18px; color: var(--gold); line-height: 1.6; }
-  .details .label { font-size: 13px; color: var(--gold-dim); }
-  .details .value { font-weight: 700; font-size: 20px; }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  .photo {
-    position: relative; width: 100%; aspect-ratio: 4 / 3; margin: 24px 0 6px;
-    background: #1a1a1a; border: 1px dashed var(--gold); overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .photo .placeholder { color: var(--gold); font-size: 14px; padding: 12px; text-align: center; }
-  .photo-caption { font-size: 13px; color: var(--gold-dim); margin: 8px 0 0; min-height: 18px; }
-
-  .photo-admin {
-    display: grid; gap: 8px; text-align: left; margin-top: 14px;
-    background: var(--panel-2); border: 1px solid var(--gold-dim); border-radius: 6px; padding: 14px;
-  }
-  .photo-admin label { font-size: 14px; color: var(--gold); }
-  .photo-admin input[type="file"] { color: var(--gold); font-size: 13px; }
-  .photo-admin input[type="text"] {
-    width: 100%; padding: 9px 10px; border-radius: 6px;
-    background: var(--black); color: var(--gold); border: 1px solid var(--gold-dim);
-  }
-  .photo-admin button {
-    width: 100%; padding: 11px; font-size: 15px; font-weight: 700;
-    background: var(--gold); color: var(--black); border: 1px solid var(--gold);
-    border-radius: 999px; cursor: pointer;
-  }
-  .admin-link { font-size: 13px; color: var(--gold-dim); text-align: center; margin: 12px 0 0; }
-  .admin-link a { color: var(--gold); }
-
-  .qr-wrap { margin-top: 26px; }
-  #qrBox { min-height: 176px; display: flex; align-items: center; justify-content: center; }
-  #qrBox img {
-    width: 160px; height: 160px; background: #fff; padding: 6px; border-radius: 4px;
-    image-rendering: pixelated;
-  }
-  #qrBox a { word-break: break-all; font-size: 13px; color: var(--gold); }
-  .qr-note { font-size: 13px; color: var(--gold-dim); margin: 8px 0 12px; }
-  .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
-
-  /* ---------- Promise + signature ---------- */
-  .promise {
-    max-width: 560px; margin: 0 auto 24px;
-    background: var(--panel-2); border: 1px solid var(--gold); border-radius: 6px;
-    padding: 28px 22px; text-align: center;
-  }
-  .promise h2 {
-    font-family: var(--serif); font-size: 24px; letter-spacing: .04em;
-    margin: 0 0 10px; color: var(--gold); font-weight: 700;
-  }
-  .promise .lead { font-size: 15px; line-height: 1.7; color: var(--gold-soft); margin: 0 0 18px; }
-  .promise .date { font-size: 13px; color: var(--gold-dim); margin: 0 0 16px; }
-  .promise label { display: block; text-align: left; font-size: 14px; margin: 12px 0 6px; color: var(--gold); }
-  .promise input, .promise textarea {
-    width: 100%; padding: 10px 11px; border-radius: 6px;
-    background: var(--black); color: var(--gold); border: 1px solid var(--gold-dim);
-  }
-  .promise textarea { min-height: 70px; resize: vertical; }
-
-  .sig-wrap {
-    position: relative; margin-top: 12px;
-    background: var(--black); border: 1px dashed var(--gold); border-radius: 6px;
-    height: 180px; overflow: hidden;
-  }
-  #sigCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
-  .sig-line {
-    position: absolute; left: 12px; right: 12px; bottom: 38px; height: 1px;
-    background: var(--gold-dim); opacity: .6; pointer-events: none;
-  }
-  .sig-placeholder {
-    position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
-    color: var(--gold-dim); font-size: 14px; pointer-events: none; text-align: center;
-  }
-  .sig-tools { display: flex; justify-content: flex-end; margin-top: 8px; }
-  .sig-tools button {
-    background: transparent; color: var(--gold-dim); border: 1px solid var(--gold-dim);
-    border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer;
-  }
-  .save-btn {
-    width: 100%; margin-top: 16px; padding: 12px; font-size: 16px; font-weight: 700;
-    background: var(--gold); color: var(--black); border: 1px solid var(--gold);
-    border-radius: 999px; cursor: pointer;
-  }
-  .status { min-height: 22px; font-size: 14px; margin: 12px 0 0; line-height: 1.5; word-break: break-word; }
-  .status.err { color: #ff8a80; }
-  .status.ok { color: var(--gold); }
-
-  /* ---------- Approved messages ---------- */
-  .signed-title {
-    font-family: var(--serif); font-size: 20px; color: var(--gold);
-    text-align: center; margin: 26px 0 14px;
-  }
-  .signed-grid { max-width: 560px; margin: 0 auto 40px; display: grid; gap: 14px; }
-  .sig-card {
-    background: var(--panel); border: 1px solid var(--gold-dim); border-radius: 6px;
-    padding: 14px; text-align: center;
-  }
-  .sig-card img {
-    width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto;
-    background: transparent;
-  }
-  .sig-card .who { font-family: var(--serif); font-size: 17px; color: var(--gold); margin: 8px 0 2px; }
-  .sig-card .when { font-size: 12px; color: var(--gold-dim); margin: 0; }
-  .sig-card .msg { font-size: 14px; color: var(--gold-soft); margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; }
-  .empty-note { text-align: center; font-size: 14px; color: var(--gold-dim); margin: 0 0 30px; }
-
-  /* ---------- 24 x 36 inch signboard (print only) ---------- */
-  .sign { display: none; }
-  @media print {
-    @page { size: 24in 36in; margin: 0; }
-    body { background: var(--black); padding: 0; }
-    .toolbar, .card, .promise, .signed-title, .signed-grid, .empty-note { display: none !important; }
-    .sign {
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      width: 24in; height: 36in; background: var(--black); color: var(--gold);
-      border: 0.6in double var(--gold); padding: 2.2in 1.5in 2in; text-align: center;
-      font-family: var(--serif);
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f5df91;
+      --black: #080808;
+      --dark: #111;
+      --white: #f8f5ed;
+      --muted: #aaa;
     }
-    .sign h1 { font-size: 150pt; margin: 0; line-height: 1; color: var(--gold); font-weight: 700; }
-    .sign h1 .amp { font-style: italic; font-weight: 400; }
-    .sign .sub { font-size: 40pt; margin: 0; color: var(--gold-dim); font-family: var(--am); }
-    .sign .info { font-size: 48pt; line-height: 1.5; color: var(--gold); }
-    .sign .qr-print { width: 5in; height: 5in; background: #fff; padding: 0.25in; }
-    .sign .qr-print img { width: 100%; height: 100%; }
-    .sign .qr-caption { font-size: 36pt; color: var(--gold-dim); margin-top: 0.3in; font-family: var(--am); }
-  }
-</style>
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    body.am { font-family: 'Noto Sans Ethiopic', sans-serif; }
+
+    button, input, textarea, select { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; }
+
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 7%;
+      background: rgba(8,8,8,.94);
+      border-bottom: 1px solid rgba(212,175,55,.2);
+      backdrop-filter: blur(15px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-monogram {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      color: var(--gold);
+    }
+    .brand-name { font-size: 11px; letter-spacing: 3px; }
+
+    .main-nav { display: flex; gap: 25px; }
+    .main-nav a {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #ddd;
+      transition: color .3s;
+    }
+    .main-nav a:hover { color: var(--gold); }
+
+    .header-actions { display: flex; align-items: center; gap: 15px; }
+
+    .language-toggle {
+      color: var(--gold);
+      border: 1px solid rgba(212,175,55,.5);
+      background: transparent;
+      padding: 8px 12px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 0;
+      color: var(--gold);
+      font-size: 25px;
+    }
+
+    .hero-section {
+      min-height: 100svh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 120px 20px 80px;
+      background:
+        linear-gradient(rgba(0,0,0,.58),rgba(0,0,0,.8)),
+        url('/images/couple.jpg') center/cover no-repeat;
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 850px; }
+
+    .hero-eyebrow, .section-kicker {
+      color: var(--gold);
+      font-size: 10px;
+      letter-spacing: 5px;
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+      margin: 20px 0;
+    }
+
+    .hero-name {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(75px, 15vw, 145px);
+      color: var(--white);
+      text-shadow: 0 5px 30px rgba(0,0,0,.5);
+    }
+
+    .hero-ampersand {
+      color: var(--gold);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 45px;
+      font-style: italic;
+    }
+
+    .hero-subtitle { color: #ddd; font-size: 13px; letter-spacing: 1px; }
+
+    .hero-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px auto;
+    }
+
+    .hero-divider span:not(.divider-diamond) {
+      width: 65px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .divider-diamond { color: var(--gold); font-size: 12px; }
+
+    .wedding-date { color: var(--gold-light); letter-spacing: 4px; font-size: 12px; margin-bottom: 30px; }
+
+    .gold-button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      background: var(--gold);
+      color: #080808;
+      border: 1px solid var(--gold);
+      padding: 14px 25px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      transition: .3s;
+    }
+
+    .gold-button:hover { background: transparent; color: var(--gold); }
+
+    .section-padding { padding: 100px 8%; }
+
+    .section-heading { text-align: center; margin-bottom: 55px; }
+    .section-heading h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 6vw, 55px);
+      font-weight: 400;
+    }
+    .heading-ornament { display: block; color: var(--gold); margin: 15px 0; }
+    .section-heading p { color: var(--muted); font-size: 13px; }
+
+    .countdown-section {
+      background: #101010;
+      padding: 75px 20px;
+      text-align: center;
+      border-top: 1px solid rgba(212,175,55,.15);
+      border-bottom: 1px solid rgba(212,175,55,.15);
+    }
+
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: clamp(20px, 7vw, 75px);
+      flex-wrap: wrap;
+    }
+
+    .countdown-item { display: flex; flex-direction: column; min-width: 65px; }
+    .countdown-number {
+      color: var(--gold);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 8vw, 65px);
+      line-height: 1.2;
+    }
+    .countdown-label { color: var(--muted); font-size: 10px; letter-spacing: 2px; }
+
+    .story-content {
+      max-width: 1050px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 60px;
+    }
+
+    .story-image-frame { position: relative; padding: 15px; border: 1px solid var(--gold); }
+    .story-image { width: 100%; display: block; min-height: 300px; object-fit: cover; }
+    .story-text { color: #bbb; font-size: 13px; }
+    .story-text p { margin-bottom: 20px; }
+    .story-intro { color: var(--gold-light); font-size: 18px; }
+    .signature-names {
+      font-family: 'Great Vibes', cursive;
+      font-size: 40px;
+      color: var(--gold);
+    }
+    .signature-names span { color: white; }
+
+    .bible-verse {
+      max-width: 700px;
+      margin: 70px auto 0;
+      text-align: center;
+      border-top: 1px solid rgba(212,175,55,.3);
+      border-bottom: 1px solid rgba(212,175,55,.3);
+      padding: 35px 20px;
+    }
+    .verse-mark { color: var(--gold); font-family: Georgia,serif; font-size: 60px; line-height: 1; }
+    .bible-verse p { color: #ddd; font-family: 'Cormorant Garamond',serif; font-size: 22px; }
+    .verse-reference { display: block; color: var(--gold); font-size: 10px; letter-spacing: 3px; margin-top: 20px; }
+
+    .details-section { background: #101010; text-align: center; }
+    .details-grid {
+      max-width: 1050px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 20px;
+    }
+    .detail-card {
+      padding: 40px 20px;
+      border: 1px solid rgba(212,175,55,.25);
+      background: #090909;
+    }
+    .detail-icon { color: var(--gold); font-size: 35px; margin-bottom: 15px; }
+    .detail-card h3 { font-family: 'Cormorant Garamond',serif; font-size: 25px; font-weight: 400; }
+    .detail-card p { color: var(--gold-light); margin: 15px 0; font-size: 14px; }
+    .detail-card span { color: var(--muted); font-size: 9px; letter-spacing: 2px; }
+
+    .text-link {
+      display: inline-flex;
+      gap: 15px;
+      color: var(--gold);
+      font-size: 11px;
+      letter-spacing: 2px;
+      margin-top: 35px;
+    }
+
+    .gallery-filters { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 35px; }
+    .filter-btn, .outline-button {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid rgba(212,175,55,.5);
+      padding: 10px 18px;
+      font-size: 10px;
+    }
+    .filter-btn.active, .filter-btn:hover, .outline-button:hover { background: var(--gold); color: #080808; }
+
+    .gallery-grid {
+      max-width: 1100px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 18px;
+    }
+    .gallery-item { position: relative; overflow: hidden; background: #161616; }
+    .gallery-item img { width: 100%; height: 300px; object-fit: cover; display: block; transition: transform .5s; }
+    .gallery-item:hover img { transform: scale(1.05); }
+    .gallery-loading { color: var(--muted); text-align: center; grid-column: 1/-1; }
+
+    .guestbook-section { background: #101010; }
+    .guestbook-form, .rsvp-form {
+      max-width: 750px;
+      margin: auto;
+      padding: 35px;
+      background: #090909;
+      border: 1px solid rgba(212,175,55,.25);
+    }
+
+    .form-group { margin-bottom: 22px; }
+    .form-group label, .signature-area label {
+      display: block;
+      color: var(--gold-light);
+      font-size: 11px;
+      margin-bottom: 9px;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 14px;
+      color: white;
+      background: #151515;
+      border: 1px solid #333;
+      outline: none;
+      border-radius: 0;
+    }
+
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--gold);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .form-group select option { background: #151515; }
+
+    .signature-area { margin: 25px 0; }
+    .signature-area p { color: var(--muted); font-size: 11px; margin-bottom: 12px; }
+    .signature-canvas-wrap { background: #fff; border: 1px solid var(--gold); }
+    #signature-canvas { width: 100%; height: 150px; display: block; touch-action: none; }
+    .signature-actions { text-align: right; margin-top: 10px; }
+
+    .form-submit { width: 100%; }
+    .form-message { margin: 15px 0; font-size: 12px; color: var(--gold-light); }
+
+    .wishes-list { max-width: 750px; margin: 35px auto 0; }
+    .wish-card { padding: 22px; margin-bottom: 15px; background: #090909; border-left: 2px solid var(--gold); }
+    .wish-card h3 { color: var(--gold); font-size: 14px; }
+    .wish-card p { color: #ccc; font-size: 13px; margin-top: 8px; white-space: pre-wrap; }
+    .wish-card img { max-width: 180px; max-height: 70px; object-fit: contain; margin-top: 12px; background: white; }
+
+    .rsvp-section { background: #090909; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .attendance-options { display: flex; gap: 20px; flex-wrap: wrap; }
+    .attendance-option { display: flex; align-items: center; gap: 8px; color: #ddd; font-size: 12px; }
+    .attendance-option input { accent-color: var(--gold); }
+
+    .qr-section { text-align: center; background: #101010; }
+    .qr-card {
+      max-width: 420px;
+      margin: auto;
+      padding: 35px;
+      background: #080808;
+      border: 1px solid rgba(212,175,55,.4);
+    }
+    .qr-card img { width: 190px; height: 190px; background: white; padding: 10px; }
+    .qr-card p { color: var(--gold); letter-spacing: 4px; margin: 20px 0; }
+    .qr-card p span { color: white; }
+    .qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    .site-footer {
+      padding: 60px 20px 25px;
+      text-align: center;
+      background: #050505;
+      border-top: 1px solid rgba(212,175,55,.2);
+    }
+    .footer-monogram { color: var(--gold); font-family: 'Cormorant Garamond',serif; font-size: 45px; }
+    .footer-monogram span { color: white; }
+    .footer-names { font-family: 'Great Vibes',cursive; color: var(--gold); font-size: 35px; }
+    .site-footer p { color: #aaa; font-size: 11px; }
+    .footer-divider { width: 60px; height: 1px; background: var(--gold); margin: 25px auto; }
+    .copyright { letter-spacing: 1px; }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0,0,0,.95);
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95%; max-height: 85vh; object-fit: contain; }
+    .lightbox-close { position: absolute; top: 20px; right: 25px; color: white; background: none; border: 0; font-size: 35px; }
+
+    @media(max-width:900px) {
+      .main-nav { gap: 12px; }
+      .main-nav a { font-size: 9px; }
+      .site-header { padding: 13px 4%; }
+      .story-content { gap: 30px; }
+    }
+
+    @media(max-width:700px) {
+      .site-header { padding: 12px 5%; }
+      .brand-name { font-size: 9px; letter-spacing: 2px; }
+      .menu-toggle { display: block; }
+      .main-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 20px;
+        background: #090909;
+        border-bottom: 1px solid rgba(212,175,55,.3);
+        flex-direction: column;
+        text-align: center;
+        gap: 18px;
+      }
+      .main-nav.open { display: flex; }
+      .main-nav a { font-size: 11px; }
+      .hero-section { min-height: 90svh; }
+      .section-padding { padding: 75px 6%; }
+      .story-content { grid-template-columns: 1fr; gap: 35px; }
+      .story-image-frame { max-width: 480px; margin: auto; }
+      .details-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2,1fr); gap: 10px; }
+      .gallery-item img { height: 190px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .guestbook-form, .rsvp-form { padding: 22px 16px; }
+      .countdown-grid { gap: 25px; }
+    }
+
+    @media(max-width:400px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item img { height: 260px; }
+      .hero-name { font-size: 75px; }
+      .qr-card { padding: 20px; }
+    }
+
+    @media print {
+      body { background: white; color: black; }
+      .site-header, .site-footer, .form-submit, .qr-actions { display: none; }
+      .hero-section { min-height: 90vh; }
+    }
+  </style>
 </head>
+
 <body>
+  <header class="site-header">
+    <a href="#home" class="brand">
+      <span class="brand-monogram">E&Y</span>
+      <span class="brand-name">EDOM & YOHI</span>
+    </a>
 
-<div class="toolbar" role="group" aria-label="Language">
-  <button type="button" id="btn-en" aria-pressed="false">English</button>
-  <button type="button" id="btn-am" aria-pressed="true">አማርኛ</button>
-</div>
+    <nav class="main-nav" id="main-nav">
+      <a href="#home" data-en="Home" data-am="መነሻ">Home</a>
+      <a href="#story" data-en="Our Story" data-am="ታሪካችን">Our Story</a>
+      <a href="#details" data-en="Details" data-am="ዝርዝር">Details</a>
+      <a href="#gallery" data-en="Gallery" data-am="ምስሎች">Gallery</a>
+      <a href="#guestbook" data-en="Wishes" data-am="መልዕክቶች">Wishes</a>
+      <a href="#rsvp" data-en="RSVP" data-am="ምላሽ">RSVP</a>
+    </nav>
 
-<!-- ============ INVITATION ============ -->
-<main class="card" id="card">
-  <p class="kicker" data-en="With joyful hearts, we invite you" data-am="በደስታ ልብ ይጋብዙን">በደስታ ልብ ይጋብዙን</p>
-  <h1 class="names">EDOM <span class="amp">&amp;</span> Yohi</h1>
-  <div class="rule"></div>
-
-  <div class="details">
-    <p class="label" data-en="Date" data-am="ቀን">ቀን</p>
-    <p class="value" data-en="May 28, 2029" data-am="28 ግንቦት 2029">28 ግንቦት 2029</p>
-    <p class="label" data-en="Venue" data-am="ቦታ">ቦታ</p>
-    <p class="value" data-en="Hawassa Apostolic Church, Ethiopia" data-am="ሀዋሳ አፖስቶሊክ ቤተ ክርስቲያን፣ ኢትዮጵያ">ሀዋሳ አፖስቶሊክ ቤተ ክርስቲያን፣ ኢትዮጵያ</p>
-  </div>
-
-  <div class="photo" id="photo">
-    <span class="placeholder" data-en="Couple photo coming soon" data-am="የጥንዶች ፎቶ በቅርቡ ይታያል">የጥንዶች ፎቶ በቅርቡ ይታያል</span>
-  </div>
-  <p class="photo-caption" id="photoCaption"></p>
-
-  <!-- Visible only when the admin is logged in -->
-  <div class="photo-admin" id="photoAdmin" hidden>
-    <label for="photoFile" data-en="Choose couple photo" data-am="የጥንዶች ፎቶ ይምረጡ">የጥንዶች ፎቶ ይምረጡ</label>
-    <input type="file" id="photoFile" accept="image/*">
-    <input type="text" id="photoCapEn" maxlength="200" placeholder="Caption (English)">
-    <input type="text" id="photoCapAm" maxlength="200" placeholder="ጽሑፍ (አማርኛ)">
-    <button type="button" id="photoUpload" data-en="Upload and show on invitation" data-am="ፎቶውን ጫን እና በግብዣው ላይ አሳይ">ፎቶውን ጫን እና በግብዣው ላይ አሳይ</button>
-    <p class="status" id="photoStatus" role="status"></p>
-  </div>
-
-  <!-- Visible only when the admin is NOT logged in -->
-  <p class="admin-link" id="adminLink" hidden>
-    <a href="/admin" data-en="Add photos (admin login)" data-am="ፎቶ ለመጨመር (አድሚን ይግቡ)">ፎቶ ለመጨመር (አድሚን ይግቡ)</a>
-  </p>
-
-  <div class="qr-wrap">
-    <div id="qrBox"></div>
-    <p class="qr-note" data-en="Scan to view this invitation" data-am="ግብዣውን ለማየት ስካን ያድርጉ">ግብዣውን ለማየት ስካን ያድርጉ</p>
-    <div class="actions">
-      <button type="button" class="btn" id="downloadQr" data-en="Download QR (PNG)" data-am="QR አውርድ (PNG)">QR አውርድ (PNG)</button>
-      <button type="button" class="btn primary" id="printBtn" data-en="Print signboard (24×36 in)" data-am="ሰሌዳ አትም (24×36 ኢንች)">ሰሌዳ አትም (24×36 ኢንች)</button>
+    <div class="header-actions">
+      <button class="language-toggle" id="langToggle" type="button">EN | አማ</button>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menu">☰</button>
     </div>
+  </header>
+
+  <main>
+    <section class="hero-section" id="home">
+      <div class="hero-content">
+        <p class="hero-eyebrow" data-en="TOGETHER WITH OUR FAMILIES" data-am="ከቤተሰቦቻችን ጋር">TOGETHER WITH OUR FAMILIES</p>
+        <h1 class="hero-title">
+          <span class="hero-name">Edom</span>
+          <span class="hero-ampersand">&</span>
+          <span class="hero-name">Yohi</span>
+        </h1>
+        <p class="hero-subtitle" data-en="Joyfully invite you to celebrate our wedding" data-am="የሰርጋችንን በዓል ከእኛ ጋር እንድታከብሩ በደስታ ጋብዘናችኋል">Joyfully invite you to celebrate our wedding</p>
+        <div class="hero-divider"><span></span><span class="divider-diamond">◆</span><span></span></div>
+        <p class="wedding-date" id="wedding-date">OUR SPECIAL DAY</p>
+        <a href="#details" class="gold-button"><span data-en="VIEW INVITATION" data-am="ግብዣውን ይመልከቱ">VIEW INVITATION</span> ↗</a>
+      </div>
+    </section>
+
+    <section class="countdown-section">
+      <div class="section-heading">
+        <span class="section-kicker" data-en="COUNTING THE MOMENTS" data-am="ቀናቱን እየቆጠርን">COUNTING THE MOMENTS</span>
+        <h2 data-en="Until Our Forever Begins" data-am="አዲሱ ጉዟችን እስኪጀምር">Until Our Forever Begins</h2>
+      </div>
+      <div class="countdown-grid" id="countdown" data-wedding-date="2027-01-01T10:00:00">
+        <div class="countdown-item"><span class="countdown-number" id="count-days">00</span><span class="countdown-label" data-en="Days" data-am="ቀናት">Days</span></div>
+        <div class="countdown-item"><span class="countdown-number" id="count-hours">00</span><span class="countdown-label" data-en="Hours" data-am="ሰዓታት">Hours</span></div>
+        <div class="countdown-item"><span class="countdown-number" id="count-minutes">00</span><span class="countdown-label" data-en="Minutes" data-am="ደቂቃዎች">Minutes</span></div>
+        <div class="countdown-item"><span class="countdown-number" id="count-seconds">00</span><span class="countdown-label" data-en="Seconds" data-am="ሰከንዶች">Seconds</span></div>
+      </div>
+    </section>
+
+    <section class="story-section section-padding" id="story">
+      <div class="section-heading">
+        <span class="section-kicker" data-en="A STORY WRITTEN BY GOD" data-am="በእግዚአብሔር የተመራ ታሪክ">A STORY WRITTEN BY GOD</span>
+        <h2 data-en="Our Story" data-am="የእኛ ታሪክ">Our Story</h2>
+        <span class="heading-ornament">✦</span>
+      </div>
+
+      <div class="story-content">
+        <div class="story-image-frame">
+          <img src="/images/couple.jpg" alt="Edom and Yohi" class="story-image" loading="lazy">
+        </div>
+        <div class="story-text">
+          <p class="story-intro" data-en="Two lives, one journey, and a future built together." data-am="ሁለት ሕይወቶች፣ አንድ ጉዞ፣ እና በአንድነት የሚገነባ የወደፊት ሕይወት።">Two lives, one journey, and a future built together.</p>
+          <p data-en="We are grateful to God for bringing our paths together. Through every season, we have learned the beauty of patience, understanding, faith, and commitment." data-am="መንገዳችንን ስላገናኘልን ለእግዚአብሔር እናመሰግናለን። በሁሉም ወቅቶች ትዕግሥትን፣ መግባባትን፣ እምነትን እና ቁርጠኝነትን ተምረናል።">We are grateful to God for bringing our paths together. Through every season, we have learned the beauty of patience, understanding, faith, and commitment.</p>
+          <p data-en="With thankful hearts and the blessing of our families, we look forward to beginning a new chapter together." data-am="በምስጋና የተሞላ ልብ እና በቤተሰቦቻችን በረከት አዲስ ምዕራፍ በአንድነት ለመጀመር እንጠብቃለን።">With thankful hearts and the blessing of our families, we look forward to beginning a new chapter together.</p>
+          <p class="signature-names">Edom <span>&</span> Yohi</p>
+        </div>
+      </div>
+
+      <div class="bible-verse">
+        <span class="verse-mark">“</span>
+        <p data-en="And now these three remain: faith, hope and love. But the greatest of these is love." data-am="እነዚህም ሦስቱ ይኖራሉ፤ እምነት፣ ተስፋ፣ ፍቅር፤ ከእነዚህም የሚበልጠው ፍቅር ነው።">And now these three remain: faith, hope and love. But the greatest of these is love.</p>
+        <span class="verse-reference">1 CORINTHIANS 13:13</span>
+      </div>
+    </section>
+
+    <section class="details-section section-padding" id="details">
+      <div class="section-heading">
+        <span class="section-kicker" data-en="SAVE THE DATE" data-am="ቀኑን ይያዙ">SAVE THE DATE</span>
+        <h2 data-en="Wedding Details" data-am="የሰርጉ ዝርዝር">Wedding Details</h2>
+        <span class="heading-ornament">✦</span>
+      </div>
+
+      <div class="details-grid">
+        <article class="detail-card"><div class="detail-icon">✧</div><h3 data-en="The Date" data-am="ቀን">The Date</h3><p id="detail-date">Date to be announced</p><span>OUR WEDDING DAY</span></article>
+        <article class="detail-card"><div class="detail-icon">◷</div><h3 data-en="The Time" data-am="ሰዓት">The Time</h3><p id="detail-time">Time to be announced</p><span>CEREMONY TIME</span></article>
+        <article class="detail-card"><div class="detail-icon">⌖</div><h3 data-en="The Venue" data-am="ቦታ">The Venue</h3><p id="detail-venue">Venue to be announced</p><span id="detail-location">Ethiopia</span></article>
+      </div>
+      <a class="text-link" id="venue-map-link" href="#" target="_blank" rel="noopener">VIEW LOCATION ↗</a>
+    </section>
+
+    <section class="gallery-section section-padding" id="gallery">
+      <div class="section-heading">
+        <span class="section-kicker" data-en="OUR MEMORIES" data-am="ትዝታዎቻችን">OUR MEMORIES</span>
+        <h2 data-en="Gallery" data-am="የፎቶ ማዕከል">Gallery</h2>
+        <span class="heading-ornament">✦</span>
+        <p data-en="A few moments that tell our story." data-am="ታሪካችንን የሚናገሩ ውብ ትዝታዎች።">A few moments that tell our story.</p>
+      </div>
+      <div class="gallery-filters" id="filters">
+        <button class="filter-btn active" type="button" data-category="all">All</button>
+      </div>
+      <div class="gallery-grid" id="gallery-grid">
+        <p class="gallery-loading">Loading our memories...</p>
+      </div>
+    </section>
+
+    <section class="guestbook-section section-padding" id="guestbook">
+      <div class="section-heading">
+        <span class="section-kicker" data-en="LEAVE US A MESSAGE" data-am="መልዕክት ይተዉልን">LEAVE US A MESSAGE</span>
+        <h2 data-en="Guest Wishes" data-am="የእንግዶች መልዕክት">Guest Wishes</h2>
+        <span class="heading-ornament">✦</span>
+        <p data-en="Your kind words will become part of our memories." data-am="የሚያምሩ ቃላችሁ የትዝታችን አካል ይሆናሉ።">Your kind words will become part of our memories.</p>
+      </div>
+
+      <form class="guestbook-form" id="wish-form">
+        <div class="form-group">
+          <label for="wish-name">Your Name / ስምዎ</label>
+          <input id="wish-name" name="name" type="text" maxlength="80" required>
+        </div>
+        <div class="form-group">
+          <label for="wish-language">Message Language / የመልዕክቱ ቋንቋ</label>
+          <select id="wish-language" name="language">
+            <option value="en">English</option>
+            <option value="am">አማርኛ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="wish-message">Your Wishes / መልዕክትዎ</label>
+          <textarea id="wish-message" name="message" rows="5" maxlength="1500" required></textarea>
+        </div>
+        <div class="signature-area">
+          <label>Your Digital Signature / ዲጂታል ፊርማዎ</label>
+          <p>Sign below using your finger or mouse.</p>
+          <div class="signature-canvas-wrap">
+            <canvas id="signature-canvas" width="900" height="260"></canvas>
+          </div>
+          <div class="signature-actions">
+            <button type="button" class="outline-button" id="clear-signature">Clear Signature</button>
+          </div>
+        </div>
+        <div class="form-message" id="wish-message-status" role="status"></div>
+        <button type="submit" class="gold-button form-submit">SEND YOUR WISHES ↗</button>
+      </form>
+      <div class="wishes-list" id="wishes-list">
+        <p class="wishes-loading">Loading guest wishes...</p>
+      </div>
+    </section>
+
+    <section class="rsvp-section section-padding" id="rsvp">
+      <div class="section-heading">
+        <span class="section-kicker" data-en="KINDLY RESPOND" data-am="እባክዎ ምላሽ ይስጡ">KINDLY RESPOND</span>
+        <h2 data-en="Will You Join Us?" data-am="ከእኛ ጋር ይታደማሉ?">Will You Join Us?</h2>
+        <span class="heading-ornament">✦</span>
+        <p data-en="Please let us know if you can celebrate with us." data-am="በዓላችንን ከእኛ ጋር ማክበር እንደሚችሉ ያሳውቁን።">Please let us know if you can celebrate with us.</p>
+      </div>
+
+      <form class="rsvp-form" id="rsvp-form">
+        <div class="form-row">
+          <div class="form-group"><label for="rsvp-name">Full Name / ሙሉ ስም</label><input id="rsvp-name" name="name" type="text" maxlength="100" required></div>
+          <div class="form-group"><label for="rsvp-email">Email Address / ኢሜይል</label><input id="rsvp-email" name="email" type="email" maxlength="150"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="rsvp-phone">Phone Number / ስልክ ቁጥር</label><input id="rsvp-phone" name="phone" type="tel" maxlength="30"></div>
+          <div class="form-group"><label for="rsvp-guests">Number of Guests / የእንግዶች ብዛት</label><select id="rsvp-guests" name="guests"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+        </div>
+        <div class="form-group">
+          <label>Will you attend? / በሰርጉ ላይ ይገኛሉ?</label>
+          <div class="attendance-options">
+            <label class="attendance-option"><input type="radio" name="attending" value="yes" required> Joyfully Accept</label>
+            <label class="attendance-option"><input type="radio" name="attending" value="no"> Regretfully Decline</label>
+          </div>
+        </div>
+        <div class="form-group"><label for="rsvp-message">Message / መልዕክት</label><textarea id="rsvp-message" name="message" rows="4" maxlength="1000"></textarea></div>
+        <div class="form-message" id="rsvp-status" role="status"></div>
+        <button type="submit" class="gold-button form-submit">SUBMIT RSVP ↗</button>
+      </form>
+    </section>
+
+    <section class="qr-section section-padding" id="qr">
+      <div class="section-heading">
+        <span class="section-kicker">SHARE OUR INVITATION</span>
+        <h2>Digital Invitation</h2>
+        <span class="heading-ornament">✦</span>
+        <p>Scan the code to open our wedding invitation.</p>
+      </div>
+      <div class="qr-card">
+        <img id="wedding-qr" src="/api/qr.svg" alt="Wedding invitation QR code">
+        <p>EDOM <span>&</span> YOHI</p>
+        <div class="qr-actions">
+          <a href="/api/qr.svg" download="edom-yohi-qr.svg" class="outline-button">Download SVG</a>
+          <a href="/api/qr.png" download="edom-yohi-qr.png" class="outline-button">Download PNG</a>
+          <button type="button" class="gold-button" id="print-invitation">PRINT INVITATION</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-monogram">E <span>&</span> Y</div>
+    <p class="footer-names">Edom & Yohi</p>
+    <p>A new chapter. A lifetime together.</p>
+    <div class="footer-divider"></div>
+    <p class="copyright">© <span id="current-year"></span> EDOM & YOHI. All rights reserved.</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">×</button>
+    <img id="lightbox-image" src="" alt="Wedding gallery image">
   </div>
-</main>
 
-<!-- ============ PROMISE + DIGITAL SIGNATURE ============ -->
-<section class="promise" id="promise" aria-labelledby="promiseTitle">
-  <h2 id="promiseTitle" data-en="A PROMISE FROM EDOM TO YOHI" data-am="ከኤዶም ወደ ዮሂ የተሰጠ ቃል">ከኤዶም ወደ ዮሂ የተሰጠ ቃል</h2>
-  <p class="lead" data-en="Sign below to witness this promise of love, faith, and a lifetime together."
-     data-am="ለዚህ የፍቅርና የእምነት ቃል ኪዳን ምስክር ለመሆን ከታች ይፈርሙ።">ለዚህ የፍቅርና የእምነት ቃል ኪዳን ምስክር ለመሆን ከታች ይፈርሙ።</p>
-  <p class="date"><span data-en="Date of signing:" data-am="የፊርማ ቀን:">የፊርማ ቀን:</span> <span id="todayDate"></span></p>
+  <script>
+    const $ = (selector) => document.querySelector(selector);
 
-  <label for="sigName" data-en="Your full name *" data-am="ሙሉ ስምዎ *">ሙሉ ስምዎ *</label>
-  <input id="sigName" maxlength="80" autocomplete="name">
-
-  <label for="sigMessage" data-en="A short wish (optional)" data-am="አጭር ምኞት (አማራጭ)">አጭር ምኞት (አማራጭ)</label>
-  <textarea id="sigMessage" maxlength="500"></textarea>
-
-  <label data-en="Signature" data-am="ፊርማ">ፊርማ</label>
-  <div class="sig-wrap">
-    <canvas id="sigCanvas" aria-label="Signature pad"></canvas>
-    <div class="sig-line" aria-hidden="true"></div>
-    <div class="sig-placeholder" id="sigPlaceholder" data-en="Sign here with your finger or mouse" data-am="በጣትዎ ወይም በመዳፊት እዚህ ይፈርሙ">በጣትዎ ወይም በመዳፊት እዚህ ይፈርሙ</div>
-  </div>
-  <div class="sig-tools">
-    <button type="button" id="sigClear" data-en="Clear signature" data-am="ፊርማውን ደምስስ">ፊርማውን ደምስስ</button>
-  </div>
-
-  <button type="button" class="save-btn" id="sigSave" data-en="Save signature" data-am="ፊርማውን አስቀምጥ">ፊርማውን አስቀምጥ</button>
-  <p class="status" id="sigStatus" role="status"></p>
-</section>
-
-<h2 class="signed-title" data-en="Signed promises" data-am="የተፈረሙ ቃል ኪዳኖች">የተፈረሙ ቃል ኪዳኖች</h2>
-<div class="signed-grid" id="signedList"></div>
-<p class="empty-note" id="signedEmpty" hidden>እስካሁን የጸደቀ መልዕክት የለም።</p>
-
-<!-- ============ PRINT SIGNBOARD (print only) ============ -->
-<section class="sign" aria-hidden="true">
-  <div>
-    <p class="sub">ደስታችንን ይጋብዙን</p>
-    <h1>EDOM <span class="amp">&amp;</span> Yohi</h1>
-  </div>
-  <div class="info">
-    28 ግንቦት 2029<br>
-    May 28, 2029<br>
-    ሀዋሳ አፖስቶሊክ ቤተ ክርስቲያን<br>
-    Hawassa Apostolic Church
-  </div>
-  <div>
-    <div class="qr-print"><img id="qrPrint" alt="QR code to invitation"></div>
-    <p class="qr-caption">ስካን ያድርጉ · Scan to view</p>
-  </div>
-</section>
-
-<script>
-  /* ===================== LANGUAGE ===================== */
-  let lang = "am";
-  try { lang = localStorage.getItem("invite-lang") || "am"; } catch (e) {}
-
-  const T = {
-    en: {
-      saved: "Thank you! Your message will appear here after it is approved.",
-      clearDone: "Signature cleared.",
-      photoAlt: "Couple photo",
-      pickPhoto: "Please choose a photo first.",
-      notImage: "Please choose an image file.",
-      tooBig: "The photo is too large (max 10 MB).",
-      uploading: "Uploading… please wait.",
-      uploaded: "Photo saved and shown on the invitation.",
-      uploadFail: "Upload failed. Make sure you are logged in as admin, then try again.",
-      loadFail: "Could not load messages right now.",
-      noneApproved: "No approved messages yet.",
-      nameReq: "Please enter your full name.",
-      sending: "Sending…",
-    },
-    am: {
-      saved: "አመሰግናለሁ! መልዕክትዎ ከተፈቀደ በኋላ እዚህ ይታያል።",
-      clearDone: "ፊርማው ተደምስሷል።",
-      photoAlt: "የጥንዶች ፎቶ",
-      pickPhoto: "መጀመሪያ ፎቶ ይምረጡ።",
-      notImage: "እባክዎ የምስል ፋይል ይምረጡ።",
-      tooBig: "ፎቶው በጣም ትልቅ ነው (ከ10 MB በታች ይሁን)።",
-      uploading: "በመጫን ላይ… እባክዎ ይጠብቁ።",
-      uploaded: "ፎቶው ተቀምጧል እና በግብዣው ላይ ይታያል።",
-      uploadFail: "መጫን አልተሳካም። በአድሚን ገብተው እንደገና ይሞክሩ።",
-      loadFail: "መልዕክቶችን ለመጫን አልተቻለም።",
-      noneApproved: "እስካሁን የጸደቀ መልዕክት የለም።",
-      nameReq: "እባክዎ ሙሉ ስምዎን ያስገቡ።",
-      sending: "በመላክ ላይ…",
-    },
-  };
-
-  // Every error code the server can return, in both languages.
-  const ERR = {
-    en: {
-      name_required: "Please enter your full name.",
-      wish_or_signature_required: "Please write a message or sign before saving.",
-      signature_invalid: "The signature is not valid. Please sign again.",
-      duplicate: "This message was already sent.",
-      rate_limited: "Too many attempts. Please wait a few minutes and try again.",
-      turnstile_failed: "Security check failed. Refresh the page and try again.",
-      storage_unavailable: "Signature storage is not configured yet. Please tell the admin.",
-      server_error: "Something went wrong on the server. Please try again shortly.",
-      bad_json: "The data sent was not valid.",
-      payload_too_large: "The signature or message is too large.",
-      network: "No connection. Check your internet and try again.",
-      default: "Could not save. Please try again.",
-    },
-    am: {
-      name_required: "እባክዎ ሙሉ ስምዎን ያስገቡ።",
-      wish_or_signature_required: "ከማስቀመጥዎ በፊት መልዕክት ይጻፉ ወይም ይፈርሙ።",
-      signature_invalid: "ፊርማው ትክክል አይደለም። እንደገና ይፈርሙ።",
-      duplicate: "ይህ መልዕክት ቀደም ብሎ ተልኳል።",
-      rate_limited: "ብዙ ሙከራዎች ተደርገዋል። ጥቂት ደቂቃ ቆይተው እንደገና ይሞክሩ።",
-      turnstile_failed: "የደህንነት ማረጋገጫው አልተሳካም። ገጹን አድሰው ይሞክሩ።",
-      storage_unavailable: "የፊርማ ማከማቻ ገና አልተዋቀረም። ለአድሚኑ ይንገሩ።",
-      server_error: "ሰርቨሩ ላይ ስህተት ተፈጥሯል። ጥቂት ቆይተው ይሞክሩ።",
-      bad_json: "የተላከው መረጃ ትክክል አይደለም።",
-      payload_too_large: "ፊርማው ወይም መልዕክቱ በጣም ትልቅ ነው።",
-      network: "ኢንተርኔት የለም። ግንኙነቱን ፈትሸው እንደገና ይሞክሩ።",
-      default: "ማስቀመጥ አልተሳካም። እንደገና ይሞክሩ።",
-    },
-  };
-
-  class ApiError extends Error {
-    constructor(code, status) {
-      super(code || "http_" + status);
-      this.code = code || "http_" + status;
-    }
-  }
-
-  /* ===================== QR CODE ===================== */
-  const INVITE_URL = window.location.href.split("#")[0];
-  const QR_API = "https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data=";
-  let qrDataUrl = "";
-
-  function setQrImage(img, src) {
-    img.src = src;
-    qrDataUrl = src;
-    const qrPrint = document.getElementById("qrPrint");
-    if (qrPrint) qrPrint.src = src;
-  }
-
-  function buildQr() {
-    const box = document.getElementById("qrBox");
-    box.innerHTML = "";
-    const img = document.createElement("img");
-    img.alt = "QR code to this invitation";
-    box.appendChild(img);
-
-    let ok = false;
-    if (typeof qrcode === "function") {
-      try {
-        const qr = qrcode(0, "M");
-        qr.addData(INVITE_URL);
-        qr.make();
-        setQrImage(img, qr.createDataURL(8, 4));
-        ok = true;
-      } catch (e) {}
-    }
-    if (!ok) setQrImage(img, QR_API + encodeURIComponent(INVITE_URL));
-
-    img.onerror = () => {
-      box.innerHTML = "";
-      const a = document.createElement("a");
-      a.href = INVITE_URL;
-      a.textContent = INVITE_URL;
-      box.appendChild(a);
+    const translations = {
+      en: 'en',
+      am: 'am'
     };
-  }
 
-  document.getElementById("downloadQr").addEventListener("click", () => {
-    if (!qrDataUrl) return;
-    if (qrDataUrl.startsWith("data:")) {
-      const a = document.createElement("a");
-      a.href = qrDataUrl;
-      a.download = "edom-yohi-wedding-qr.png";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } else {
-      window.open(qrDataUrl, "_blank", "noopener");
+    let currentLanguage = localStorage.getItem('wedding-language') || 'en';
+
+    function setLanguage(language) {
+      currentLanguage = translations[language] ? language : 'en';
+      document.body.classList.toggle('am', currentLanguage === 'am');
+      document.documentElement.lang = currentLanguage;
+
+      document.querySelectorAll('[data-en][data-am]').forEach(element => {
+        element.textContent = element.dataset[currentLanguage];
+      });
+
+      localStorage.setItem('wedding-language', currentLanguage);
     }
-  });
-  document.getElementById("printBtn").addEventListener("click", () => window.print());
 
-  /* ===================== ADMIN CHECK ===================== */
-  let isAdmin = false;
-  async function checkAdmin() {
-    try {
-      const res = await fetch("/api/admin/me", { credentials: "same-origin" });
-      isAdmin = res.ok;
-    } catch (e) {
-      isAdmin = false;
+    $('#langToggle').addEventListener('click', () => {
+      setLanguage(currentLanguage === 'en' ? 'am' : 'en');
+    });
+
+    setLanguage(currentLanguage);
+
+    $('#menu-toggle').addEventListener('click', () => {
+      $('#main-nav').classList.toggle('open');
+    });
+
+    document.querySelectorAll('.main-nav a').forEach(link => {
+      link.addEventListener('click', () => $('#main-nav').classList.remove('open'));
+    });
+
+    $('#current-year').textContent = new Date().getFullYear();
+
+    const countdown = $('#countdown');
+    const weddingDate = new Date(countdown.dataset.weddingDate);
+
+    function updateCountdown() {
+      const difference = weddingDate.getTime() - Date.now();
+      const values = difference > 0 ? {
+        days: Math.floor(difference / 86400000),
+        hours: Math.floor((difference / 3600000) % 24),
+        minutes: Math.floor((difference / 60000) % 60),
+        seconds: Math.floor((difference / 1000) % 60)
+      } : { days: 0, hours: 0, minutes: 0, seconds: 0 };
+
+      Object.entries(values).forEach(([key, value]) => {
+        const element = $('#count-' + key);
+        if (element) element.textContent = String(value).padStart(2, '0');
+      });
     }
-    document.getElementById("photoAdmin").hidden = !isAdmin;
-    document.getElementById("adminLink").hidden = isAdmin;
-  }
 
-  /* ===================== FEATURED PHOTO (from database) ===================== */
-  function setPhoto(src, alt) {
-    const box = document.getElementById("photo");
-    box.querySelectorAll("img").forEach(n => n.remove());
-    const img = document.createElement("img");
-    img.src = src;
-    img.alt = alt;
-    box.appendChild(img);
-    box.querySelector(".placeholder").hidden = true;
-  }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
-  async function loadFeaturedPhoto() {
-    const box = document.getElementById("photo");
-    const caption = document.getElementById("photoCaption");
-    try {
-      const res = await fetch("/api/media", { credentials: "same-origin" });
-      if (!res.ok) throw new Error("load");
-      const items = await res.json();
-      const images = items.filter(m => m.type === "image");
-      const pick = images.find(m => m.is_featured) || images[0];
+    $('#print-invitation').addEventListener('click', () => window.print());
 
-      if (!pick) {
-        box.querySelectorAll("img").forEach(n => n.remove());
-        box.querySelector(".placeholder").hidden = false;
-        caption.textContent = "";
+    // Digital signature
+    const canvas = $('#signature-canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let hasSignature = false;
+
+    function canvasPosition(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * canvas.width / rect.width,
+        y: (event.clientY - rect.top) * canvas.height / rect.height
+      };
+    }
+
+    ctx.strokeStyle = '#171717';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    canvas.addEventListener('pointerdown', event => {
+      drawing = true;
+      hasSignature = true;
+      canvas.setPointerCapture(event.pointerId);
+      const point = canvasPosition(event);
+      ctx.beginPath();
+      ctx.moveTo(point.x, point.y);
+    });
+
+    canvas.addEventListener('pointermove', event => {
+      if (!drawing) return;
+      const point = canvasPosition(event);
+      ctx.lineTo(point.x, point.y);
+      ctx.stroke();
+    });
+
+    function stopDrawing() {
+      drawing = false;
+      ctx.closePath();
+    }
+
+    canvas.addEventListener('pointerup', stopDrawing);
+    canvas.addEventListener('pointercancel', stopDrawing);
+
+    $('#clear-signature').addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSignature = false;
+    });
+
+    function signatureData() {
+      return hasSignature ? canvas.toDataURL('image/png') : '';
+    }
+
+    function showMessage(element, message, success = true) {
+      element.textContent = message;
+      element.style.color = success ? '#d4af37' : '#ff7777';
+    }
+
+    // Guest wishes
+    async function loadWishes() {
+      const container = $('#wishes-list');
+      try {
+        const response = await fetch('/api/wishes');
+        if (!response.ok) throw new Error('Unable to load wishes');
+        const result = await response.json();
+        const wishes = Array.isArray(result) ? result : result.wishes || [];
+
+        container.replaceChildren();
+
+        if (!wishes.length) {
+          container.textContent = 'Be the first to leave a wish.';
+          return;
+        }
+
+        wishes.forEach(wish => {
+          const card = document.createElement('article');
+          card.className = 'wish-card';
+
+          const name = document.createElement('h3');
+          name.textContent = wish.name || 'Guest';
+
+          const message = document.createElement('p');
+          message.textContent = wish.message || '';
+
+          card.append(name, message);
+
+          if (wish.signature_url) {
+            const signature = document.createElement('img');
+            signature.src = wish.signature_url;
+            signature.alt = 'Guest signature';
+            card.append(signature);
+          }
+
+          container.append(card);
+        });
+      } catch (error) {
+        container.textContent = 'Guest wishes are temporarily unavailable.';
+      }
+    }
+
+    $('#wish-form').addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const form = event.currentTarget;
+      const status = $('#wish-message-status');
+      const submit = form.querySelector('[type="submit"]');
+
+      const data = {
+        name: form.elements.name.value.trim(),
+        language: form.elements.language.value,
+        message: form.elements.message.value.trim(),
+        signature: signatureData()
+      };
+
+      if (!data.name || !data.message) {
+        showMessage(status, 'Please enter your name and message.', false);
         return;
       }
-      setPhoto(pick.url, T[lang].photoAlt);
-      caption.textContent = (lang === "am" ? pick.caption_am : pick.caption_en) || "";
-    } catch (e) {
-      caption.textContent = "";
-    }
-  }
 
-  /* ===================== ADMIN PHOTO UPLOAD ===================== */
-  const photoStatus = document.getElementById("photoStatus");
-  function setPhotoStatus(text, type) {
-    photoStatus.textContent = text;
-    photoStatus.className = "status " + (type || "");
-  }
+      submit.disabled = true;
+      submit.textContent = 'SENDING...';
 
-  document.getElementById("photoFile").addEventListener("change", e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setPhotoStatus(T[lang].notImage, "err");
-      e.target.value = "";
-      return;
-    }
-    setPhoto(URL.createObjectURL(file), T[lang].photoAlt);
-    setPhotoStatus("", "");
-  });
-
-  document.getElementById("photoUpload").addEventListener("click", async () => {
-    const input = document.getElementById("photoFile");
-    const btn = document.getElementById("photoUpload");
-    const file = input.files[0];
-    if (!file) return setPhotoStatus(T[lang].pickPhoto, "err");
-    if (!file.type.startsWith("image/")) return setPhotoStatus(T[lang].notImage, "err");
-    if (file.size > 10 * 1024 * 1024) return setPhotoStatus(T[lang].tooBig, "err");
-
-    btn.disabled = true;
-    setPhotoStatus(T[lang].uploading, "");
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("category", "general");
-      fd.append("caption_en", document.getElementById("photoCapEn").value.trim());
-      fd.append("caption_am", document.getElementById("photoCapAm").value.trim());
-
-      const res = await fetch("/api/admin/media", { method: "POST", body: fd, credentials: "same-origin" });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new ApiError(data.error, res.status);
-
-      const feat = await fetch("/api/admin/media/" + data.id + "/feature", { method: "PATCH", credentials: "same-origin" });
-      if (!feat.ok) throw new ApiError("feature", feat.status);
-
-      input.value = "";
-      document.getElementById("photoCapEn").value = "";
-      document.getElementById("photoCapAm").value = "";
-      setPhotoStatus(T[lang].uploaded, "ok");
-      loadFeaturedPhoto();
-    } catch (err) {
-      const text = ERR[lang][err.code] || T[lang].uploadFail;
-      setPhotoStatus(text + " [" + (err.code || "error") + "]", "err");
-      loadFeaturedPhoto();
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  /* ===================== LANGUAGE SWITCH ===================== */
-  function setLang(next) {
-    lang = next === "en" ? "en" : "am";
-    document.documentElement.lang = lang;
-    document.querySelectorAll("[data-en]").forEach(el => {
-      el.textContent = el.dataset[lang] ?? el.dataset.en;
-    });
-    document.getElementById("btn-en").setAttribute("aria-pressed", String(lang === "en"));
-    document.getElementById("btn-am").setAttribute("aria-pressed", String(lang === "am"));
-    updateToday();
-    loadApproved();
-    loadFeaturedPhoto();
-    try { localStorage.setItem("invite-lang", lang); } catch (e) {}
-  }
-  document.getElementById("btn-en").addEventListener("click", () => setLang("en"));
-  document.getElementById("btn-am").addEventListener("click", () => setLang("am"));
-
-  /* ===================== DATE ===================== */
-  function formatDate(d) {
-    const locale = lang === "am" ? "am-ET" : "en-GB";
-    try {
-      return new Date(d).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" });
-    } catch (e) {
-      return new Date(d).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
-    }
-  }
-  function updateToday() {
-    document.getElementById("todayDate").textContent = formatDate(new Date());
-  }
-
-  /* ===================== SIGNATURE PAD ===================== */
-  const sigCanvas = document.getElementById("sigCanvas");
-  const sigCtx = sigCanvas.getContext("2d");
-  const sigPlaceholder = document.getElementById("sigPlaceholder");
-  let drawing = false;
-  let lastPoint = null;
-  let hasInk = false;
-
-  function fitSignatureCanvas() {
-    const ratio = window.devicePixelRatio || 1;
-    const rect = sigCanvas.getBoundingClientRect();
-    const previous = hasInk ? sigCanvas.toDataURL("image/png") : null;
-    sigCanvas.width = Math.round(rect.width * ratio);
-    sigCanvas.height = Math.round(rect.height * ratio);
-    sigCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    sigCtx.lineWidth = 2.8;
-    sigCtx.lineCap = "round";
-    sigCtx.lineJoin = "round";
-    sigCtx.strokeStyle = "#FFD600";
-    sigCtx.fillStyle = "#FFD600";
-    if (previous) {
-      const img = new Image();
-      img.onload = () => sigCtx.drawImage(img, 0, 0, rect.width, rect.height);
-      img.src = previous;
-    }
-  }
-
-  function pointFromEvent(e) {
-    const rect = sigCanvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }
-
-  function markInk() {
-    if (!hasInk) {
-      hasInk = true;
-      sigPlaceholder.hidden = true;
-    }
-  }
-
-  sigCanvas.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    drawing = true;
-    sigCanvas.setPointerCapture(e.pointerId);
-    const p = pointFromEvent(e);
-    lastPoint = p;
-    sigCtx.beginPath();
-    sigCtx.arc(p.x, p.y, 1.4, 0, Math.PI * 2);
-    sigCtx.fill();
-    markInk();
-  });
-
-  sigCanvas.addEventListener("pointermove", e => {
-    if (!drawing || !lastPoint) return;
-    const p = pointFromEvent(e);
-    sigCtx.beginPath();
-    sigCtx.moveTo(lastPoint.x, lastPoint.y);
-    sigCtx.lineTo(p.x, p.y);
-    sigCtx.stroke();
-    lastPoint = p;
-  });
-
-  const endStroke = () => { drawing = false; lastPoint = null; };
-  sigCanvas.addEventListener("pointerup", endStroke);
-  sigCanvas.addEventListener("pointercancel", endStroke);
-  sigCanvas.addEventListener("pointerleave", endStroke);
-
-  function clearSignature() {
-    const rect = sigCanvas.getBoundingClientRect();
-    sigCtx.clearRect(0, 0, rect.width, rect.height);
-    hasInk = false;
-    sigPlaceholder.hidden = false;
-  }
-  document.getElementById("sigClear").addEventListener("click", () => {
-    clearSignature();
-    setStatus(T[lang].clearDone, "");
-  });
-
-  // Export a transparent PNG at a fixed width, so every signature looks the same.
-  function exportSignaturePng() {
-    const rect = sigCanvas.getBoundingClientRect();
-    const out = document.createElement("canvas");
-    out.width = 900;
-    out.height = Math.round(900 * (rect.height / rect.width));
-    const octx = out.getContext("2d");
-    octx.drawImage(sigCanvas, 0, 0, out.width, out.height);
-    return out.toDataURL("image/png");
-  }
-
-  window.addEventListener("resize", fitSignatureCanvas);
-  fitSignatureCanvas();
-
-  /* ===================== SAVE MESSAGE / SIGNATURE ===================== */
-  const sigStatus = document.getElementById("sigStatus");
-  function setStatus(text, type) {
-    sigStatus.textContent = text;
-    sigStatus.className = "status " + (type || "");
-  }
-
-  document.getElementById("sigSave").addEventListener("click", async () => {
-    const name = document.getElementById("sigName").value.trim();
-    const message = document.getElementById("sigMessage").value.trim();
-    if (name.length < 2) return setStatus(T[lang].nameReq, "err");
-    if (!hasInk && !message) return setStatus(ERR[lang].wish_or_signature_required, "err");
-
-    const btn = document.getElementById("sigSave");
-    btn.disabled = true;
-    setStatus(T[lang].sending, "");
-
-    try {
-      let res;
       try {
-        res = await fetch("/api/wishes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify({
-            name,
-            language: lang,
-            message: message || null,
-            signature: hasInk ? exportSignaturePng() : null,
-          }),
+        const response = await fetch('/api/wishes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
         });
-      } catch (netErr) {
-        throw new ApiError("network", 0);
-      }
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new ApiError(data.error, res.status);
+        const result = await response.json();
 
-      setStatus(T[lang].saved, "ok");
-      document.getElementById("sigName").value = "";
-      document.getElementById("sigMessage").value = "";
-      clearSignature();
-      loadApproved();
-    } catch (err) {
-      const text = ERR[lang][err.code] || ERR[lang].default;
-      setStatus(text + " [" + (err.code || "error") + "]", "err");
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  /* ===================== APPROVED MESSAGES (from database) ===================== */
-  async function loadApproved() {
-    const list = document.getElementById("signedList");
-    const empty = document.getElementById("signedEmpty");
-    try {
-      const res = await fetch("/api/wishes", { credentials: "same-origin" });
-      if (!res.ok) throw new Error("load");
-      const rows = await res.json();
-
-      list.innerHTML = "";
-      empty.hidden = rows.length > 0;
-      empty.textContent = T[lang].noneApproved;
-
-      for (const w of rows) {
-        const card = document.createElement("article");
-        card.className = "sig-card";
-
-        if (w.signature_url) {
-          const img = document.createElement("img");
-          img.src = w.signature_url;
-          img.alt = "Signature of " + w.name;
-          img.loading = "lazy";
-          card.appendChild(img);
+        if (!response.ok) {
+          throw new Error(result.error || 'Unable to send your wish.');
         }
 
-        const who = document.createElement("p");
-        who.className = "who";
-        who.textContent = w.name;
-        card.appendChild(who);
-
-        const when = document.createElement("p");
-        when.className = "when";
-        when.textContent = formatDate(w.created_at);
-        card.appendChild(when);
-
-        if (w.message) {
-          const msg = document.createElement("p");
-          msg.className = "msg";
-          msg.textContent = w.message;
-          card.appendChild(msg);
-        }
-        list.appendChild(card);
+        showMessage(status, 'Your message has been submitted for approval.');
+        form.reset();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasSignature = false;
+        loadWishes();
+      } catch (error) {
+        showMessage(status, error.message, false);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'SEND YOUR WISHES ↗';
       }
-    } catch (e) {
-      list.innerHTML = "";
-      empty.hidden = false;
-      empty.textContent = T[lang].loadFail;
-    }
-  }
+    });
 
-  /* ===================== START ===================== */
-  buildQr();
-  checkAdmin();
-  setLang(lang);
-</script>
+    // RSVP
+    $('#rsvp-form').addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const form = event.currentTarget;
+      const status = $('#rsvp-status');
+      const submit = form.querySelector('[type="submit"]');
+
+      const data = {
+        name: form.elements.name.value.trim(),
+        email: form.elements.email.value.trim(),
+        phone: form.elements.phone.value.trim(),
+        guests: Number(form.elements.guests.value),
+        attending: form.elements.attending.value,
+        message: form.elements.message.value.trim()
+      };
+
+      if (!data.name || !data.attending) {
+        showMessage(status, 'Please complete the required fields.', false);
+        return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = 'SUBMITTING...';
+
+      try {
+        const response = await fetch('/api/rsvp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || 'Unable to submit RSVP.');
+        }
+
+        showMessage(status, 'Thank you. Your RSVP has been received.');
+        form.reset();
+      } catch (error) {
+        showMessage(status, error.message, false);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'SUBMIT RSVP ↗';
+      }
+    });
+
+    // Gallery
+    let allMedia = [];
+
+    function safeImageUrl(url) {
+      try {
+        const parsed = new URL(url, window.location.origin);
+        return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    async function loadGallery() {
+      const grid = $('#gallery-grid');
+      const filters = $('#filters');
+
+      try {
+        const response = await fetch('/api/media');
+        if (!response.ok) throw new Error('Gallery unavailable');
+
+        const result = await response.json();
+        allMedia = Array.isArray(result) ? result : result.media || [];
+
+        const categoriesResponse = await fetch('/api/categories');
+        if (categoriesResponse.ok) {
+          const categoryResult = await categoriesResponse.json();
+          const categories = Array.isArray(categoryResult)
+            ? categoryResult
+            : categoryResult.categories || [];
+
+          categories.forEach(category => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'filter-btn';
+            button.dataset.category = category.slug || category.name;
+            button.textContent = category.name || category.slug;
+            filters.append(button);
+          });
+        }
+
+        renderGallery('all');
+      } catch (error) {
+        grid.textContent = 'Gallery is temporarily unavailable.';
+      }
+    }
+
+    function renderGallery(category) {
+      const grid = $('#gallery-grid');
+      grid.replaceChildren();
+
+      const media = allMedia.filter(item => {
+        const isImage = !item.type || item.type === 'image';
+        const matches = category === 'all' ||
+          item.category === category ||
+          item.category_slug === category;
+        return isImage && matches;
+      });
+
+      if (!media.length) {
+        grid.textContent = 'No photos available yet.';
+        return;
+      }
+
+      media.forEach(item => {
+        const url = safeImageUrl(item.url);
+        if (!url) return;
+
+        const wrapper = document.createElement('button');
+        wrapper.type = 'button';
+        wrapper.className = 'gallery-item';
+        wrapper.style.border = '0';
+        wrapper.style.padding = '0';
+        wrapper.setAttribute('aria-label', item.caption || 'Open photo');
+
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = item.caption || 'Edom and Yohi wedding photo';
+        img.loading = 'lazy';
+
+        wrapper.append(img);
+        wrapper.addEventListener('click', () => {
+          $('#lightbox-image').src = url;
+          $('#lightbox').classList.add('open');
+        });
+
+        grid.append(wrapper);
+      });
+    }
+
+    $('#filters').addEventListener('click', event => {
+      const button = event.target.closest('[data-category]');
+      if (!button) return;
+
+      document.querySelectorAll('.filter-btn').forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+      renderGallery(button.dataset.category);
+    });
+
+    $('#lightbox-close').addEventListener('click', () => {
+      $('#lightbox').classList.remove('open');
+      $('#lightbox-image').src = '';
+    });
+
+    $('#lightbox').addEventListener('click', event => {
+      if (event.target.id === 'lightbox') {
+        $('#lightbox').classList.remove('open');
+        $('#lightbox-image').src = '';
+      }
+    });
+
+    loadGallery();
+    loadWishes();
+  </script>
 </body>
 </html>
