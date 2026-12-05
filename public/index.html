@@ -398,7 +398,7 @@ body{background:white;color:black}
 <div class="gallery-filters" id="filters">
 <button class="filter-btn active" type="button" data-category="all" data-en="All" data-am="ሁሉም">All</button>
 </div>
-<div class="gallery-grid" id="gallery-grid"><p class="gallery-loading">Loading our memories...</p></div>
+<div class="gallery-grid" id="gallery-grid"><p class="gallery-loading" data-en="Loading our memories..." data-am="ትዝታዎቻችንን በመጫን ላይ...">Loading our memories...</p></div>
 </section>
 
 <section class="guestbook-section section-padding" id="guestbook">
@@ -422,7 +422,7 @@ body{background:white;color:black}
 <div class="form-message" id="wish-message-status" role="status"></div>
 <button type="submit" class="gold-button form-submit">SEND YOUR WISHES ↗</button>
 </form>
-<div class="wishes-list" id="wishes-list"><p class="wishes-loading">Loading guest wishes...</p></div>
+<div class="wishes-list" id="wishes-list"><p class="wishes-loading" data-en="Loading guest wishes..." data-am="የእንግዶች ምኞቶችን በመጫን ላይ...">Loading guest wishes...</p></div>
 </section>
 
 <section class="rsvp-section section-padding" id="rsvp">
@@ -970,7 +970,7 @@ $('#lightbox-close').addEventListener('click',closeLightbox);
 $('#lightbox').addEventListener('click',event=>{
  if(event.target.id==='lightbox'){
   closeLightbox();
- });
+ }
 });
 
 document.addEventListener('keydown',event=>{
